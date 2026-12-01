@@ -1,0 +1,97 @@
+name: Install JFK article graphics
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/install-jfk-graphics.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install article assets and metadata
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import subprocess
+
+          archive = Path("Twin-Lakes-JFK-Blog-Kit.zip")
+          assert subprocess.check_output(["git", "hash-object", str(archive)], text=True).strip() == "1242d1cd0305c3fb63210a41d5c509dedcf83f6d", "Unexpected archive"
+          folder = Path("blog/assets/jfk-files")
+          folder.mkdir(parents=True, exist_ok=True)
+          with ZipFile(archive) as kit:
+              for name, size in {"og-image.jpg": 255684, "twitter-card.jpg": 249654, "facebook-square.jpg": 339128, "jfk-motorcade.webp": 320798}.items():
+                  entry = kit.getinfo("images/" + name)
+                  assert entry.file_size == size, name
+                  data = kit.read(entry)
+                  assert (data.startswith(b"\xff\xd8\xff") if name.endswith(".jpg") else data[:4] == b"RIFF" and data[8:12] == b"WEBP"), name
+                  (folder / name).write_bytes(data)
+
+          source = Path("blog/2026-11-30-jfk-files-what-the-cia-kept-hidden.md")
+          original = source.read_text(encoding="utf-8")
+          parts = original.split("---\n", 2)
+          assert len(parts) == 3 and parts[0] == ""
+          fields = {
+              "social_image": "/blog/assets/jfk-files/og-image.jpg",
+              "social_image_width": "1200",
+              "social_image_height": "630",
+              "social_image_alt": "The JFK files: what the CIA kept hidden. Historical motorcade photograph and Twin Lakes Web Co. branding.",
+              "twitter_image": "/blog/assets/jfk-files/twitter-card.jpg",
+          }
+          lines = [line for line in parts[1].splitlines() if line.split(":", 1)[0] not in fields]
+          lines.extend(f'{key}: "{value}"' for key, value in fields.items())
+          hero = "![Historical photograph of a presidential motorcade.](/blog/assets/jfk-files/jfk-motorcade.webp)"
+          body = parts[2].lstrip("\n")
+          if hero not in body:
+              body = hero + "\n\n" + body
+          source.write_text("---\n" + "\n".join(lines) + "\n---\n\n" + body, encoding="utf-8")
+
+          # Optional separate X card; articles without this field retain their existing OG image.
+          builder = Path("scripts/build_blog.py")
+          code = builder.read_text(encoding="utf-8")
+          if 'twitter_image: str = "",' not in code:
+              def replace_once(old, new):
+                  global code
+                  assert code.count(old) == 1, old
+                  code = code.replace(old, new, 1)
+              replace_once('    image_height: str = "",\n', '    image_height: str = "",\n    twitter_image: str = "",\n')
+              replace_once('<meta name="twitter:image" content="{html.escape(image, quote=True)}">', '<meta name="twitter:image" content="{html.escape(twitter_image or image, quote=True)}">')
+              replace_once('        social_image_alt = meta.get("social_image_alt")', '        twitter_image = meta.get("twitter_image") or social_image\n        if twitter_image.startswith("/"):\n            twitter_image = f"{SITE_URL}{twitter_image}"\n        social_image_alt = meta.get("social_image_alt")')
+              replace_once('image_height=meta.get("social_image_height", "")).replace(', 'image_height=meta.get("social_image_height", ""), twitter_image=twitter_image).replace(')
+              builder.write_text(code, encoding="utf-8")
+          PY
+      - name: Rebuild and validate
+        run: |
+          python3 scripts/check_scheduled_blog.py
+          python3 scripts/build_blog.py
+          python3 scripts/check_brand.py
+          python3 - <<'PY'
+          from pathlib import Path
+          slug = "jfk-files-what-the-cia-kept-hidden"
+          page = Path(f"blog/articles/{slug}/index.html").read_text()
+          for expected in ['og:image" content="https://www.twinlakesweb.com/blog/assets/jfk-files/og-image.jpg"', 'twitter:image" content="https://www.twinlakesweb.com/blog/assets/jfk-files/twitter-card.jpg"', 'og:image:width" content="1200"', 'og:image:height" content="630"', 'src="/blog/assets/jfk-files/jfk-motorcade.webp"']:
+              assert expected in page, expected
+          assert page.count('property="og:image"') == 1
+          assert page.count('name="twitter:image"') == 1
+          for output in ["blog/index.html", "blog/feed.xml", "sitemap.xml"]:
+              assert slug in Path(output).read_text(), output
+          PY
+      - name: Commit published graphics and rebuilt blog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add blog/assets/jfk-files blog/2026-11-30-jfk-files-what-the-cia-kept-hidden.md scripts/build_blog.py blog/articles blog/index.html blog/feed.xml sitemap.xml index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Install JFK article hero and social cards [skip ci]"
+            git push
+          fi
