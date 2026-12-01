@@ -273,6 +273,7 @@ def head_html(
     image_alt: str = f"{SITE_NAME}, website design and development in Grayson County, Kentucky",
     image_width: str = "",
     image_height: str = "",
+    twitter_image: str = "",
 ) -> str:
     article_meta = f'\n  <meta property="article:published_time" content="{html.escape(published)}">' if published else ""
     image_type = 'image/png' if image.split('?')[0].endswith('.png') else 'image/webp' if image.split('?')[0].endswith('.webp') else 'image/jpeg'
@@ -299,7 +300,7 @@ def head_html(
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{html.escape(title, quote=True)}">
   <meta name="twitter:description" content="{html.escape(description, quote=True)}">
-  <meta name="twitter:image" content="{html.escape(image, quote=True)}">
+  <meta name="twitter:image" content="{html.escape(twitter_image or image, quote=True)}">
 {brand.GOOGLE_TAG}
   <meta name="theme-color" content="#F47A3C">
 {brand.ICON_LINKS}
@@ -427,6 +428,9 @@ def build() -> None:
         social_image = meta.get("social_image") or OG_IMAGE
         if social_image.startswith("/"):
             social_image = f"{SITE_URL}{social_image}"
+        twitter_image = meta.get("twitter_image") or social_image
+        if twitter_image.startswith("/"):
+            twitter_image = f"{SITE_URL}{twitter_image}"
         social_image_alt = meta.get("social_image_alt") or f"{SITE_NAME}, website design and development in Grayson County, Kentucky"
         body = markdown_to_html(markdown)
         body = re.sub(r'^<h1[^>]*>.*?</h1>\s*', "", body, count=1, flags=re.DOTALL)
@@ -488,7 +492,7 @@ def build() -> None:
         schema_json = json.dumps(build_article_schema(post), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         article_html = f'''<!doctype html>
 <html lang="en">
-{head_html(title=seo_title, description=description, canonical=canonical, page_type="article", published=published, image=social_image, image_alt=social_image_alt, image_width=meta.get("social_image_width", ""), image_height=meta.get("social_image_height", "")).replace('</head>', article_assets + '</head>')}
+{head_html(title=seo_title, description=description, canonical=canonical, page_type="article", published=published, image=social_image, image_alt=social_image_alt, image_width=meta.get("social_image_width", ""), image_height=meta.get("social_image_height", ""), twitter_image=twitter_image).replace('</head>', article_assets + '</head>')}
 <body class="article-page">
   <a class="skip-link" href="#main">Skip to content</a>
   {header_html("blog")}

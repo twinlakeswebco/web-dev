@@ -5,7 +5,14 @@ meta_description: "What the released JFK files reveal about CIA secrecy, what th
 date: "2026-11-30"
 slug: "jfk-files-what-the-cia-kept-hidden"
 paid: "false"
+social_image: "/blog/assets/jfk-files/og-image.jpg"
+social_image_width: "1200"
+social_image_height: "630"
+social_image_alt: "The JFK files: what the CIA kept hidden. Historical motorcade photograph and Twin Lakes Web Co. branding."
+twitter_image: "/blog/assets/jfk-files/twitter-card.jpg"
 ---
+
+![Historical photograph of a presidential motorcade.](/blog/assets/jfk-files/jfk-motorcade.webp)
 
 Sixty-three years after the assassination of President John F. Kennedy, the government is still being asked a surprisingly simple question: Have we seen everything?
 
