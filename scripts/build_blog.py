@@ -462,6 +462,21 @@ def build() -> None:
   <noscript><p>JavaScript is required to purchase and read this article. Email Casey if you need help accessing it.</p></noscript>
 </section>'''
 
+        if meta.get("local_subscribe", "false").lower() == "true":
+            body += '''<section class="local-subscribe" aria-labelledby="local-subscribe-title">
+  <h2 id="local-subscribe-title">Keep up with local stories</h2>
+  <p>If you want to keep up with local stories, enter your email to subscribe.</p>
+  <form data-local-subscribe method="post" action="https://twin-lakes-local-subscribe.casey-581.workers.dev/subscribe">
+    <label for="local-subscribe-email">Email address</label>
+    <input id="local-subscribe-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+    <div hidden><label>Leave this blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <button class="btn btn-primary" type="submit" disabled>Subscribe</button>
+    <p data-subscribe-status role="status" aria-live="polite"></p>
+    <noscript><p>Enable JavaScript to subscribe.</p></noscript>
+  </form>
+</section>'''
+            article_assets += '<link rel="stylesheet" href="/css/local-subscribe.css"><script src="/scripts/local-subscribe.js" defer></script>'
+
         study_dialog = ''
         if meta.get("study_pdf"):
             study_url = html.escape(meta["study_pdf"], quote=True)
@@ -522,7 +537,7 @@ def build() -> None:
   </main>
   {footer_html()}
   <script type="application/ld+json">{schema_json}</script>
-  <script src="/scripts/site.js" defer></script>
+  <script src="/scripts/site.js?v=20261202" defer></script>
   {paid_script}{study_dialog}
 </body>
 </html>
@@ -608,7 +623,7 @@ def build() -> None:
   </main>
   {footer_html()}
   <script type="application/ld+json">{index_schema_json}</script>
-  <script src="/scripts/site.js" defer></script>
+  <script src="/scripts/site.js?v=20261202" defer></script>
   <script src="/scripts/blog.js" defer></script>
 </body>
 </html>
