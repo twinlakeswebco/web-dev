@@ -7,6 +7,7 @@ intent: "informational"
 date: "2026-12-02"
 slug: "grayson-county-water-transfer"
 paid: "false"
+local_subscribe: "true"
 ---
 
 If you live in southeastern Grayson County and your water account is part of the Edmonson County system, Grayson County Water District may already be sending your bill. That doesn’t mean you’re paying Grayson’s rates yet. At 3,500 gallons a month, the two districts’ published rates are **$14.36 apart** before taxes and fees.
