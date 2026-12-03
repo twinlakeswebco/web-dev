@@ -263,6 +263,23 @@ PAGES = [
         ),
     ),
     Page(
+        source="work/next-gen-window-cleaning.html",
+        output="work/next-gen-window-cleaning/index.html",
+        url="/work/next-gen-window-cleaning/",
+        title="Next Gen Window Cleaning Case Study | Twin Lakes Web Co.",
+        description=(
+            "From inquiry to launch in eight days: a window cleaning website for teenage "
+            "entrepreneur Cayden Settle, with storefront photos and free quote requests."
+        ),
+        nav_key="work",
+        og_type="article",
+        schema=case_study_schema(
+            "Next Gen Window Cleaning",
+            "/work/next-gen-window-cleaning/",
+            "A five-page website for Cayden Settle's residential and commercial window cleaning business.",
+        ),
+    ),
+    Page(
         source="not-found.html",
         output="404.html",
         url="/404.html",

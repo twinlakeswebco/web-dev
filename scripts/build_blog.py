@@ -48,6 +48,7 @@ STATIC_URLS = [
     ("/work/ground-pros/", None),
     ("/work/hannah-keown-homes/", None),
     ("/work/ev-locator/", None),
+    ("/work/next-gen-window-cleaning/", None),
     ("/about/", None),
     ("/contact/", None),
     ("/blog/", None),
