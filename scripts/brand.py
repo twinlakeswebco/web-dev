@@ -46,7 +46,7 @@ NAV_ITEMS = [
     ("work", "/work/", "Work"),
     ("about", "/about/", "About"),
     ("blog", "/blog/", "Blog"),
-    ("store", STORE_URL, "Store"),
+    ("merch", "https://merch.twinlakesweb.com", "Merch"),
     ("contact", "/contact/", "Contact"),
 ]
 
