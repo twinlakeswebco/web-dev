@@ -123,7 +123,7 @@ One more comparison: the old **Grayson County Hospital Foundation**, the communi
 
 | Fiscal year (ends May) | Surplus (revenue minus expenses) | Share of revenue |
 |---|---|---|
-| FY2021 (short first period) | $365,085 | — |
+| FY2021 (short first period) | $365,085 | – |
 | FY2022 | $7.85 million | 13.9% |
 | FY2023 | $12.75 million | 20.2% |
 | FY2024 | $14.66 million | 20.0% |
