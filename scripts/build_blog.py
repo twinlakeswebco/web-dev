@@ -468,7 +468,7 @@ def build() -> None:
             signup_action = 'https://twin-lakes-local-subscribe.casey-581.workers.dev/subscribe'
             if investigation:
                 signup_action += '?source=' + quote(slug)
-            body += f'''<section class="local-subscribe" aria-labelledby="local-subscribe-title">
+            signup = f'''<section class="local-subscribe" aria-labelledby="local-subscribe-title">
   <h2 id="local-subscribe-title">{'Subscribe to future updates' if investigation else 'Keep up with local stories'}</h2>
   <p>{'Get future updates on this investigation and other local reporting by email.' if investigation else 'If you want to keep up with local stories, enter your email to subscribe.'}</p>
   <form data-local-subscribe method="post" action="{signup_action}">
@@ -480,6 +480,11 @@ def build() -> None:
     <noscript><p>Enable JavaScript to subscribe.</p></noscript>
   </form>
 </section>'''
+            sources_heading = '<h3 id="sources">'
+            if investigation and sources_heading in body:
+                body = body.replace(sources_heading, signup + '\n' + sources_heading, 1)
+            else:
+                body += signup
             article_assets += '<link rel="stylesheet" href="/css/local-subscribe.css"><script src="/scripts/local-subscribe.js" defer></script>'
 
         study_dialog = ''

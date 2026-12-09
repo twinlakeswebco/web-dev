@@ -306,6 +306,10 @@ This hospital was built by this community. It still belongs to the people it ser
 
 ---
 
+[Buy the Patients Over Profits Twin Lakes Tee](https://merch.twinlakesweb.com/products/patients-over-profits-twin-lakes-tee)
+
+**To be continued....**
+
 ### Sources
 
 - Nora Keown, ED provider notes, Owensboro Health Twin Lakes Medical Center, Nov. 15, 2026 (family's copy of the medical record)
@@ -331,4 +335,3 @@ This hospital was built by this community. It still belongs to the people it ser
 - [NKy Tribune: Leapfrog grades, June 2023](https://nkytribune.com/2023/06/leapfrog-group-ranks-61-acute-care-ky-hospitals-st-elizabeth-healthcare-ft-thomas-among-4-getting-as/)
 - [The Owensboro Times: acquisition announcement, Jan. 4, 2021](https://www.owensborotimes.com/life/health-wellness/2021/01/twin-lakes-regional-medical-center-joins-owensboro-health/)
 
-To be continuted....
