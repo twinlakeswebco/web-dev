@@ -438,10 +438,11 @@ def build() -> None:
         paid = meta.get("paid", "false").lower() in {"true", "yes", "1"}
         # Paid Markdown in /blog MUST contain only the public preview. Full text
         # is stored in D1, never committed to this public repository.
-        article_assets = ''
+        investigation = paid or meta.get('layout') == 'investigation'
+        article_assets = '<link rel="stylesheet" href="/css/reader.css">' if investigation else ''
         paid_script = ''
         if paid:
-            article_assets = '<link rel="stylesheet" href="/css/reader.css">'
+
             paid_script = '<script src="/scripts/reader.js" defer></script>'
             body = f'''<div data-reader-preview>{body}</div>
 <div id="paid-content" hidden tabindex="-1"></div>
@@ -464,10 +465,13 @@ def build() -> None:
 </section>'''
 
         if meta.get("local_subscribe", "false").lower() == "true":
-            body += '''<section class="local-subscribe" aria-labelledby="local-subscribe-title">
-  <h2 id="local-subscribe-title">Keep up with local stories</h2>
-  <p>If you want to keep up with local stories, enter your email to subscribe.</p>
-  <form data-local-subscribe method="post" action="https://twin-lakes-local-subscribe.casey-581.workers.dev/subscribe">
+            signup_action = 'https://twin-lakes-local-subscribe.casey-581.workers.dev/subscribe'
+            if investigation:
+                signup_action += '?source=' + quote(slug)
+            body += f'''<section class="local-subscribe" aria-labelledby="local-subscribe-title">
+  <h2 id="local-subscribe-title">{'Subscribe to future updates' if investigation else 'Keep up with local stories'}</h2>
+  <p>{'Get future updates on this investigation and other local reporting by email.' if investigation else 'If you want to keep up with local stories, enter your email to subscribe.'}</p>
+  <form data-local-subscribe method="post" action="{signup_action}">
     <label for="local-subscribe-email">Email address</label>
     <input id="local-subscribe-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
     <div hidden><label>Leave this blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -502,6 +506,7 @@ def build() -> None:
             "url": article_url,
             "social_image": social_image,
             "paid": paid,
+            "investigation": investigation,
         }
         posts.append(post)
 
@@ -513,21 +518,21 @@ def build() -> None:
   <a class="skip-link" href="#main">Skip to content</a>
   {header_html("blog")}
   <main id="main">
-    <section class="hero section-tight{' investigation-header' if paid else ''}">
+    <section class="hero section-tight{' investigation-header' if investigation else ''}">
       <div class="wrap measure">
         <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li aria-current="page">{html.escape(title)}</li></ol></nav>
 
-        {'<p class="investigation-label">A Grayson County investigation</p>' if paid else ''}
+        {'<p class="investigation-label">A Grayson County investigation</p>' if investigation else ''}
         <h1>{html.escape(title)}</h1>
         <p class="hero-lede">{html.escape(description)}</p>
         <p class="post-meta">Published {html.escape(nice_date(published))} · Casey Keown</p>
-        {f'<img class="investigation-image" src="{html.escape(social_image, quote=True)}" alt="{html.escape(social_image_alt, quote=True)}" width="1732" height="908" fetchpriority="high">' if paid else ''}
+        {f'<img class="investigation-image" src="{html.escape(social_image, quote=True)}" alt="{html.escape(social_image_alt, quote=True)}" width="1732" height="908" fetchpriority="high">' if investigation else ''}
       </div>
     </section>
     <section class="section">
-      <div class="wrap {'investigation-layout' if paid else 'article-layout'}">
+      <div class="wrap {'investigation-layout' if investigation else 'article-layout'}">
         <article class="article-body">{body}</article>
-        <aside class="blog-sidebar" aria-label="About the author"{' hidden' if paid else ''}>
+        <aside class="blog-sidebar" aria-label="About the author"{' hidden' if investigation else ''}>
           <h2>Written by Casey</h2>
           <p>I build straightforward websites and practical web tools for small businesses and organizations.</p>
           <p><a class="btn btn-primary" href="/contact/">Request a Quote</a></p>
@@ -554,7 +559,7 @@ def build() -> None:
     for post in posts:
         search_text = f"{post['title']} {post['description']}".lower()
         list_items.append(f'''<li data-search="{html.escape(search_text, quote=True)}">
-  {f'<a href="{post["url"]}" tabindex="-1" aria-hidden="true"><img src="{html.escape(post["social_image"], quote=True)}" alt="" width="1732" height="908" loading="lazy" style="display:block;width:100%;height:auto;border-radius:.5rem;margin-bottom:1rem"></a>' if post.get('paid') else ''}
+  {f'<a href="{post["url"]}" tabindex="-1" aria-hidden="true"><img src="{html.escape(post["social_image"], quote=True)}" alt="" width="1732" height="908" loading="lazy" style="display:block;width:100%;height:auto;border-radius:.5rem;margin-bottom:1rem"></a>' if post.get('investigation') else ''}
   <p class="post-meta">{html.escape(nice_date(post['date']))}</p>
   <h2><a href="{post['url']}">{html.escape(post['title'])}</a></h2>
   <p>{html.escape(post['description'])}</p>
