@@ -9,9 +9,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test:e2e": "node tests/smoke.mjs",
+    "test:e2e": "playwright test",
     "prebuild": "node scripts/sync-blog-images.ts",
-    "predev": "node scripts/sync-blog-images.ts"
+    "predev": "node scripts/sync-blog-images.ts",
+    "posters": "node tests/posters.mjs"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -23,7 +24,12 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "@types/three": "^0.187.0",
-    "typescript": "^7.0.2"
+    "lighthouse": "^13.8.0",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
   }
 }

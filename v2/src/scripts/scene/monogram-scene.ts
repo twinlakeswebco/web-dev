@@ -24,6 +24,7 @@
 import {
   AmbientLight,
   BufferGeometry,
+  Box3,
   CanvasTexture,
   CircleGeometry,
   Color,
@@ -106,7 +107,7 @@ const PHONE_W = 0.92;
 const PHONE_H = 1.94;
 const PHONE_D = 0.085;
 
-const EXPLODE = { search: 0.72, wire: 1.44, design: 2.16 };
+const EXPLODE = { search: 1.65, wire: 3.3, design: 4.95 };
 
 const BRAND = {
   green: '#64745A',
@@ -163,10 +164,10 @@ async function buildArtwork(svgUrl: string, materials: Record<string, MeshStanda
   const outlines: LineLoop[] = [];
 
   for (const path of data.paths) {
-    const fill = String(path.userData?.style?.fill ?? '').toUpperCase();
+    const fill = String((path.userData?.style as { fill?: string } | undefined)?.fill ?? '').toUpperCase();
     const mat = materials[fill];
     if (!mat) continue;
-    const shapes = path.toShapes(true);
+    const shapes = path.toShapes();
     const depthSvg = MONO_DEPTH / s;
     const geo = new ExtrudeGeometry(shapes, {
       depth: depthSvg,
@@ -471,13 +472,14 @@ export async function mountMonogramScene(canvas: HTMLCanvasElement, opts: SceneO
   const loader = new TextureLoader();
   const loadTex = (url: string, onDone: (t: Texture) => void) =>
     loader.load(url, (t) => {
+      if (disposed) { t.dispose(); return; }
       t.colorSpace = SRGBColorSpace;
       t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
       track(t);
       onDone(t);
       dirty = true;
       schedule();
-    });
+    }, undefined, () => { if (!disposed) opts.onFail?.('screen texture unavailable'); });
 
   // ---- State --------------------------------------------------------------------
   let target = 0;
@@ -495,6 +497,12 @@ export async function mountMonogramScene(canvas: HTMLCanvasElement, opts: SceneO
   const tmp = new Vector3();
   const camTarget = new Vector3();
   const pinWorld = new Vector3();
+  const bounds = new Box3();
+  const partBounds = new Box3();
+  const boundsCenter = new Vector3();
+  const corner = new Vector3();
+  const cameraUp = new Vector3();
+  const cameraBack = new Vector3();
 
   function size() {
     const el = canvas.parentElement!;
@@ -537,7 +545,7 @@ export async function mountMonogramScene(canvas: HTMLCanvasElement, opts: SceneO
 
     // Assembly: turns during Roots, opens to three-quarter for the exploded model,
     // comes back toward the viewer to present the devices.
-    const yaw = lerp(lerp(lerp(0, 0.42, roots), 0.92, seg(T, 1.9, 2.25)), 0.32, seg(T, 2.95, 3.6));
+    const yaw = lerp(lerp(lerp(0, 0.42, roots), 1.18, seg(T, 1.9, 2.25)), 0.32, seg(T, 2.95, 3.6));
     assembly.rotation.y = yaw - 0.06 * settle;
     assembly.position.x = lerp(0, -0.55, seg(T, 3.0, 3.6));
 
@@ -610,6 +618,11 @@ export async function mountMonogramScene(canvas: HTMLCanvasElement, opts: SceneO
     mats.phone.metalness = lerp(0.1, 0.7, pg);
     phoneScreenMat.opacity = phoneScreenOn;
 
+    // Pointer is applied before measuring bounds, including at extreme lean.
+    const lean = 1 - 0.6 * settle;
+    root.rotation.y = cpx * 0.12 * lean;
+    root.rotation.x = cpy * 0.06 * lean;
+
     // Camera choreography
     const pitch = lerp(lerp(lerp(0.05, 0.14, roots), 0.3, seg(T, 1.9, 2.3)), 0.2, seg(T, 2.95, 3.6));
     const camYaw = 0;
@@ -623,17 +636,36 @@ export async function mountMonogramScene(canvas: HTMLCanvasElement, opts: SceneO
       lerp(lerp(0, 0.15, seg(T, 1.9, 2.3)), -0.25, seg(T, 2.95, 3.6)),
       lerp(lerp(0, 0.6, seg(T, 1.9, 2.3)), 0.9, seg(T, 2.95, 3.6)),
     );
+    // Fit the actual visible parts, excluding the unbounded shadow floor. Project
+    // world-box corners onto the camera axes so wide, short mobile stages also fit.
+    root.updateWorldMatrix(true, true);
+    bounds.makeEmpty();
+    for (const part of [shell, design, wire, search, deckPivot, phone]) {
+      if (part.visible) bounds.union(partBounds.setFromObject(part));
+    }
+    bounds.getCenter(boundsCenter);
+    const fitWeight = seg(T, 1.9, 2.3);
+    camTarget.lerp(boundsCenter, fitWeight);
+    cameraUp.set(0, Math.cos(pitch), -Math.sin(pitch));
+    cameraBack.set(0, Math.sin(pitch), Math.cos(pitch));
+    const tanV = Math.tan(MathUtils.degToRad(camera.fov) / 2);
+    let fitted = 0;
+    for (const x of [bounds.min.x, bounds.max.x])
+      for (const y of [bounds.min.y, bounds.max.y])
+        for (const z of [bounds.min.z, bounds.max.z]) {
+          corner.set(x, y, z).sub(camTarget);
+          const depth = corner.dot(cameraBack);
+          fitted = Math.max(fitted,
+            depth + Math.abs(corner.x) / (tanV * camera.aspect * 0.84),
+            depth + Math.abs(corner.dot(cameraUp)) / (tanV * 0.82));
+        }
+    dist = lerp(dist, fitted, fitWeight);
     camera.position.set(
       camTarget.x + Math.sin(camYaw) * Math.cos(pitch) * dist,
       camTarget.y + Math.sin(pitch) * dist,
       camTarget.z + Math.cos(camYaw) * Math.cos(pitch) * dist,
     );
     camera.lookAt(camTarget);
-
-    // Pointer: a gentle lean, fading out once the devices are presented
-    const lean = 1 - 0.6 * settle;
-    root.rotation.y = cpx * 0.12 * lean;
-    root.rotation.x = cpy * 0.06 * lean;
   }
   const tmpColor = new Color();
 
@@ -646,12 +678,11 @@ export async function mountMonogramScene(canvas: HTMLCanvasElement, opts: SceneO
 
     const prev = current;
     current = Math.abs(target - current) < 0.0005 ? target : damp(current, target, 9, dt);
-    const pPrev = cpx + cpy;
     cpx = damp(cpx, px, 4, dt);
     cpy = damp(cpy, py, 4, dt);
-    const moving = Math.abs(current - prev) > 1e-5 || Math.abs(cpx + cpy - pPrev) > 1e-5;
+    const moving = Math.abs(current - prev) > 1e-5 || Math.abs(cpx - px) + Math.abs(cpy - py) > 1e-5;
 
-    if (moving || dirty) {
+    if (moving || dirty || current !== prev) {
       const t0 = performance.now();
       pose(current);
       renderer.render(scene, camera);
@@ -663,9 +694,9 @@ export async function mountMonogramScene(canvas: HTMLCanvasElement, opts: SceneO
         loadTex(opts.screens.desktop, (t) => (screenMat.map = t, screenMat.needsUpdate = true));
         loadTex(opts.screens.mobile, (t) => (phoneScreenMat.map = t, phoneScreenMat.needsUpdate = true));
       }
-      if (opts.debug) (window as unknown as { __tlDebug: object }).__tlDebug = { T: current, dpr: renderer.getPixelRatio(), shadows: shadowsOn, calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
+      if (opts.debug) (window as unknown as { __tlDebug: object }).__tlDebug = { T: current, dpr: renderer.getPixelRatio(), shadows: shadowsOn, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, texturesReady: !!screenMat.map && !!phoneScreenMat.map, memory: { ...renderer.info.memory } };
     }
-    if (moving || dirty) schedule();
+    if (moving || dirty) schedule(true);
   }
 
   /** Steps quality down when frames run long while animating. */
@@ -691,9 +722,9 @@ export async function mountMonogramScene(canvas: HTMLCanvasElement, opts: SceneO
     }
   }
 
-  function schedule() {
+  function schedule(continuing = false) {
     if (!raf && active && !disposed) {
-      last = performance.now();
+      if (!continuing) last = performance.now();
       raf = requestAnimationFrame(frame);
     }
   }
