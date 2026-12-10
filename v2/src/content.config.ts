@@ -35,7 +35,7 @@ const projects = defineCollection({
     search: z.array(z.string()).default([]),
     outcomes: z.array(z.string()).default([]), // verifiable facts only
     related: z.array(z.string()).default([]),
-    permission: z.enum(['confirmed', 'pending']).default('pending'), // screenshot publication
+    permission: z.enum(['confirmed', 'review-only', 'pending']).default('pending'), // screenshot publication scope
   }),
 });
 

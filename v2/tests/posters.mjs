@@ -1,8 +1,6 @@
-// Deterministically regenerate local and screenshot-free review posters.
+// Regenerate the approved Hannah device posters and neutral review fallback.
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
-import { mkdir } from 'node:fs/promises';
-await mkdir('public/assets/story/local', { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
   const page = await browser.newPage({ viewport: { width: 2060, height: 968 }, deviceScaleFactor: 2 });
@@ -11,6 +9,6 @@ try {
     await page.waitForFunction(() => window.__tlDebug?.texturesReady, null, { timeout: 30000 });
     await page.waitForTimeout(500);
     const url = await page.locator('canvas').evaluate(c => c.toDataURL('image/png'));
-    for (const width of [720, 1200]) await sharp(Buffer.from(url.split(',')[1], 'base64')).resize({ width }).webp({ quality: 82 }).toFile(`${name === "hannah" ? "public/assets/story/local" : "public/assets/story"}/poster-${name}-${width}.webp`);
+    for (const width of [720, 1200]) await sharp(Buffer.from(url.split(',')[1], 'base64')).resize({ width }).webp({ quality: 82 }).toFile(`public/assets/story/poster-${name}-${width}.webp`);
   }
 } finally { await browser.close(); }

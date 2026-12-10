@@ -25,6 +25,7 @@ for(const name of ['studio-environment','monogram-geometry']) {
 }
 const map=JSON.parse(await readFile('src/data/lakes.json','utf8'));
 assert.deepEqual(map.lakes.map(l=>l.gnis).sort(),['00499511','00502393']);
+for(const lake of map.lakes) assert.equal(lake.rings.length,lake.sourceRings,'Retain all source islands');
 for(const lake of map.lakes) for(const ring of lake.rings) {
  assert.deepEqual(ring[0],ring.at(-1),'Closed shoreline');
  assert.ok(ring.length>=4 && ring.every(([x,y])=>x>=0&&x<=1000&&y>=0&&y<=700));

@@ -9,7 +9,7 @@
  */
 import { getCollection } from 'astro:content';
 import { LAKES, LEITCHFIELD, VIEW, lakePath, traces } from '@/lib/landscape';
-import { clientScreensAllowed } from '@/lib/preview';
+import { canShowScreens } from '@/lib/preview';
 import { LINKS } from '@/data/site';
 
 interface Props { headingLevel?: 'h1' | 'h2' }
@@ -21,6 +21,7 @@ if (featuredProjects.length !== 1) throw new Error('Expected one featured projec
 const featured = featuredProjects[0];
 if (!featured) throw new Error('featured project missing');
 const f = featured.data;
+const clientScreensAllowed = canShowScreens(f.permission);
 const routes = traces();
 const [lx, ly] = LEITCHFIELD;
 
@@ -84,8 +85,8 @@ const layers = [
           <img src="/assets/story/poster-3-720.webp" alt="" width="1200" height="1256" loading="lazy" decoding="async" />
         </picture>
         <picture class="poster poster-5">
-          <source type="image/webp" srcset={clientScreensAllowed ? "/assets/story/local/poster-hannah-720.webp 720w, /assets/story/local/poster-hannah-1200.webp 1200w" : "/assets/story/poster-5-review-720.webp 720w, /assets/story/poster-5-review-1200.webp 1200w"} sizes="(min-width: 56rem) 58vw, 100vw" />
-          <img src={clientScreensAllowed ? "/assets/story/local/poster-hannah-720.webp" : "/assets/story/poster-5-review-720.webp"} alt="" width="1200" height="1256" loading="lazy" decoding="async" />
+          <source type="image/webp" srcset={clientScreensAllowed ? "/assets/story/poster-hannah-720.webp 720w, /assets/story/poster-hannah-1200.webp 1200w" : "/assets/story/poster-5-review-720.webp 720w, /assets/story/poster-5-review-1200.webp 1200w"} sizes="(min-width: 56rem) 58vw, 100vw" />
+          <img src={clientScreensAllowed ? "/assets/story/poster-hannah-720.webp" : "/assets/story/poster-5-review-720.webp"} alt="" width="1200" height="1256" loading="lazy" decoding="async" />
         </picture>
 
         <canvas class="canvas" data-stage-canvas></canvas>

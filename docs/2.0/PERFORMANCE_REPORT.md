@@ -58,3 +58,8 @@ The seven-second, 4× CPU-throttled software scroll sample varied substantially 
 Revised built output: 25 Chromium/WebKit tests passed, five WebKit-specific WebGL tests intentionally skipped. Added checks cover Hannah as the single featured entry, closed lake polygons, and baked-lighting failure fallback. Existing reverse-scroll, texture failure, runtime reduced-motion, context-loss, persisted lifecycle, keyboard, six-route/five-width and light/dark axe checks passed. Astro check returned zero errors, warnings or hints. Public asset exclusion and noindex checks passed.
 
 Visual review covered T=0, 1.65, 2.92, 3.55, 4.7 at 1440×900 and 390×844. Hannah's actual screenshots fit both screens with matching aspect ratios. No page errors were recorded. Lake provenance and an unobscured review SVG are documented in LAKE_PROVENANCE.md. No physical-device, screen-reader, Firefox or Edge pass is implied.
+
+
+### Approved Hannah publication checkpoint
+
+The owner explicitly approved Hannah screenshots for the review URL. Content records `permission: review-only`; this does not grant production release or permission for other clients. The public-output guard now requires exactly Hannah's three screenshot files and her two approved device posters, rejects other client assets and all local directories, and retains noindex. The full built-output suite again passed 25 tests with five WebKit WebGL skips after enabling the real images. A subsequent Lighthouse run with Hannah's actual textures measured static 100 / live 71, live TBT 2199ms, LCP 1.052s and CLS 0; accessibility and best practices remained 100.

@@ -4,7 +4,7 @@ import Base from '@/layouts/Base.astro';
 import Story from '@/components/Story.astro';
 import PackageArt from '@/components/PackageArt.astro';
 import { PACKAGES } from '@/data/packages';
-import { clientScreensAllowed } from '@/lib/preview';
+import { clientScreensAllowed, canShowScreens } from '@/lib/preview';
 import { LINKS, SITE } from '@/data/site';
 import { latestPosts } from '@/lib/blog';
 
@@ -41,12 +41,12 @@ const steps = [
       <div class="sec-head">
         <p class="index"><b>04</b><i>/</i>More work</p>
         <h2 id="more-h" class="headline">Real sites for real businesses.</h2>
-        <p class="lede">Each one scoped to the business behind it. {clientScreensAllowed ? "Screenshots are the live sites, unretouched." : "Client screenshots are withheld from this review preview pending permission."}</p>
+        <p class="lede">Each one scoped to the business behind it. {clientScreensAllowed ? "Screenshots are the live sites, unretouched." : "Screenshots for these projects are pending permission."}</p>
       </div>
       <div class="work-grid">
         {withShots.map((p, i) => (
           <article class={`work-card ${i === 0 ? 'wide' : ''}`}>
-            {clientScreensAllowed && <a class="shot tick-frame" href={`/work/${p.id}/`} tabindex="-1" aria-hidden="true">
+            {canShowScreens(p.data.permission) && <a class="shot tick-frame" href={`/work/${p.id}/`} tabindex="-1" aria-hidden="true">
               <img
                 src={p.data.screenshots!.desktop!.replace('.webp', '-960.webp')}
                 srcset={`${p.data.screenshots!.desktop!.replace('.webp', '-960.webp')} 960w, ${p.data.screenshots!.desktop} 1440w`}

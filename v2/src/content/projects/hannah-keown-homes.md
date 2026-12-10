@@ -10,8 +10,8 @@ featured: true
 liveUrl: https://hannahkeownhomes.com/
 productionCaseStudy: https://www.twinlakesweb.com/work/hannah-keown-homes/
 screenshots:
-  mobile: /assets/work/local/hannah-keown-homes-mobile.webp
-  desktop: /assets/work/local/hannah-keown-homes-desktop.webp
+  mobile: /assets/work/hannah-keown-homes-mobile.webp
+  desktop: /assets/work/hannah-keown-homes-desktop.webp
   alt: The Hannah Keown Homes homepage, headlined "Grayson and Hardin County Real Estate. Done the Right Way."
 requirements:
   - Support visitors ready to look at homes, ask about selling, or learn the process.
@@ -23,5 +23,5 @@ architecture:
 search: []
 outcomes: []
 related: [next-gen-window-cleaning, ground-pros]
-permission: pending
+permission: review-only
 ---

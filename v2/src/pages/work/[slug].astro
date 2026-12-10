@@ -6,7 +6,7 @@
  */
 import { getCollection, getEntries, type CollectionEntry } from 'astro:content';
 import Base from '@/layouts/Base.astro';
-import { clientScreensAllowed } from '@/lib/preview';
+import { canShowScreens } from '@/lib/preview';
 import { LINKS } from '@/data/site';
 
 export async function getStaticPaths() {
@@ -40,7 +40,7 @@ const blocks = [
       </dl>
     </header>
 
-    {clientScreensAllowed && d.screenshots && (
+    {canShowScreens(d.permission) && d.screenshots && (
       <figure class="shots wrap-wide">
         {d.screenshots.desktop && <img class="desk tick-frame" src={d.screenshots.desktop} alt={d.screenshots.alt} width="1440" height="900" fetchpriority="high" decoding="async" />}
         {d.screenshots.mobile && <img class="mob" src={d.screenshots.mobile} alt={`${d.title} on a phone`} width="390" height="844" loading="lazy" decoding="async" />}
