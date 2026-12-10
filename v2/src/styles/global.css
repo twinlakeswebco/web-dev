@@ -142,11 +142,19 @@ a:hover { text-decoration-thickness: 2px; }
 .tick-frame::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
 .tick-frame::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
 
+/* Native controls inherit the same readable palette on light and stage surfaces. */
+.field { display: grid; gap: var(--space-2xs); }
+.field label, legend { font-weight: 600; }
+input, select, textarea { font: inherit; color: var(--ink); background: var(--surface-raised); border: 1px solid var(--ink-muted); border-radius: var(--radius-2); padding: 0.75rem; width: 100%; min-height: 3rem; caret-color: var(--accent-ink); }
+input::placeholder, textarea::placeholder { color: var(--ink-muted); opacity: 1; }
+input[aria-invalid='true'] { border: 2px solid var(--accent-ink); }
+input:disabled, .btn:disabled { cursor: not-allowed; border-style: dashed; }
+.field-note { color: var(--ink-muted); font-size: var(--step--1); }
+.field-error { color: var(--accent-ink); font-weight: 600; }
+[hidden] { display: none !important; }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+  html { scroll-behavior: auto; }
+  .btn, .btn .arrow, .layer, .canvas, .poster, .site-header, .shot img, .package svg { transition: none !important; }
+  .btn:active, .btn:hover .arrow, .shot:hover img, .package:hover svg { transform: none !important; }
 }

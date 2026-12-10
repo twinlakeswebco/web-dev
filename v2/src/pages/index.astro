@@ -4,6 +4,7 @@ import Base from '@/layouts/Base.astro';
 import Story from '@/components/Story.astro';
 import PackageArt from '@/components/PackageArt.astro';
 import { PACKAGES } from '@/data/packages';
+import { clientScreensAllowed } from '@/lib/preview';
 import { LINKS, SITE } from '@/data/site';
 import { latestPosts } from '@/lib/blog';
 
@@ -40,12 +41,12 @@ const steps = [
       <div class="sec-head">
         <p class="index"><b>04</b><i>/</i>More work</p>
         <h2 id="more-h" class="headline">Real sites for real businesses.</h2>
-        <p class="lede">Each one scoped to the business behind it. Screenshots are the live sites, unretouched.</p>
+        <p class="lede">Each one scoped to the business behind it. {clientScreensAllowed ? "Screenshots are the live sites, unretouched." : "Client screenshots are withheld from this review preview pending permission."}</p>
       </div>
       <div class="work-grid">
         {withShots.map((p, i) => (
           <article class={`work-card ${i === 0 ? 'wide' : ''}`}>
-            <a class="shot tick-frame" href={`/work/${p.id}/`} tabindex="-1" aria-hidden="true">
+            {clientScreensAllowed && <a class="shot tick-frame" href={`/work/${p.id}/`} tabindex="-1" aria-hidden="true">
               <img
                 src={p.data.screenshots!.desktop!.replace('.webp', '-960.webp')}
                 srcset={`${p.data.screenshots!.desktop!.replace('.webp', '-960.webp')} 960w, ${p.data.screenshots!.desktop} 1440w`}
@@ -53,7 +54,7 @@ const steps = [
                 alt={p.data.screenshots!.alt}
                 width="1440" height="900" loading="lazy" decoding="async"
               />
-            </a>
+            </a>}
             <div class="work-meta">
               <p class="eyebrow">{p.data.industry}</p>
               <h3 class="title"><a href={`/work/${p.id}/`}>{p.data.title}</a></h3>
@@ -252,8 +253,8 @@ const steps = [
   .package-custom .price .amt { font-size: var(--step-2); }
   .pk-sum { max-width: 44ch; }
   .package .text-link { justify-self: start; white-space: nowrap; }
-  @media (min-width: 56rem) {
-    .package { grid-template-columns: 11rem minmax(12rem, 1.1fr) 8.5rem minmax(14rem, 1.6fr) 14rem; }
+  @media (min-width: 80rem) {
+    .package { grid-template-columns: 8rem minmax(10rem, 1.1fr) 7rem minmax(12rem, 1.6fr) auto; }
     .package .art { max-width: none; }
     .package .text-link { justify-self: end; }
   }

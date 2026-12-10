@@ -21,7 +21,7 @@ function frontMatter(src: string): Record<string, string> {
   return out;
 }
 
-export function latestPosts(n = 3, today = new Date().toISOString().slice(0, 10)): Post[] {
+export function latestPosts(n = 3, today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())): Post[] {
   const dir = resolve(process.cwd(), '../blog');
   if (!existsSync(dir)) return [];
   return readdirSync(dir)

@@ -12,7 +12,7 @@ const brand = [
   ['--brand-charcoal', '#242424', 'Charcoal', 'Text on cream; footer, stage, and hero surfaces.'],
   ['--brand-cream', '#F6F1E8', 'Warm Cream', 'Primary page background.'],
   ['--brand-cream-soft', '#FBF8F3', 'Soft Cream', 'Raised surfaces.'],
-  ['--brand-green', '#64745A', 'Lake Country Green', 'Secondary accents and place details. 4.5:1 on cream: large text only.'],
+  ['--brand-green', '#64745A', 'Lake Country Green', 'Secondary accents and place details. Use the derived green ink for small text.'],
   ['--brand-gray', '#D9D6D0', 'Shoreline Gray', 'Rules and borders.'],
   ['--color-white', '#FFFFFF', 'White', 'Functional contrast only.'],
 ];
@@ -83,6 +83,23 @@ const motion = [
       <div class="tick-frame frame-demo"><p class="muted">Tick frame: architectural corner marks for figures, screenshots, and portraits. Radius stays at zero; only buttons (6px) and device glass are rounded.</p></div>
     </section>
 
+    <section aria-labelledby="form-h">
+      <h2 id="form-h" class="title">Forms / states and keyboard focus</h2>
+      <p class="muted">Local component examples. These fields do not submit information. Tab through the controls to inspect focus in both appearances.</p>
+      <div class="form-demo">
+        <div class="field"><label for="sample-name">Name</label><input id="sample-name" autocomplete="off" placeholder="Your name" aria-describedby="name-note" /><p id="name-note" class="field-note">Use the name you would like me to use.</p></div>
+        <div class="field"><label for="sample-email">Email (required)</label><input id="sample-email" type="email" value="casey@" aria-invalid="true" aria-describedby="email-error" /><p id="email-error" class="field-error">Enter a complete email address, such as name@example.com.</p></div>
+        <div class="field"><label for="sample-kind">Project type</label><select id="sample-kind"><option>New website</option><option>Website redesign</option><option>Custom software</option></select></div>
+        <div class="field"><label for="sample-disabled">Unavailable field</label><input id="sample-disabled" value="Disabled example" disabled /></div>
+        <div class="field"><label for="sample-message">Project details</label><textarea id="sample-message" rows="3" placeholder="Tell me what you are building."></textarea></div>
+        <div class="stack"><button class="btn" disabled>Unavailable action</button><p class="field-note">Disabled controls are excluded from the tab order.</p></div>
+      </div>
+      <div class="stage-demo demo-row theme-stage">
+        <div class="theme-stage field"><label for="stage-name">Field on charcoal</label><input id="stage-name" placeholder="Your name" /></div>
+        <div class="theme-stage"><a class="btn btn-primary" href="#form-h">Inspect focus on charcoal</a></div>
+      </div>
+    </section>
+
     <section aria-labelledby="sp-h">
       <h2 id="sp-h" class="title">Space</h2>
       <ul class="spaces">
@@ -92,10 +109,11 @@ const motion = [
 
     <section aria-labelledby="m-h">
       <h2 id="m-h" class="title">Motion</h2>
+      <button class="btn" type="button" data-motion-demo aria-pressed="false" hidden>Play motion samples</button>
       <ul class="motion">
         {motion.map(([v, use]) => <li><span class="track"><span class="dot" style={`animation-timing-function:var(${v})`}></span></span><code>{v}</code><span class="muted">{use}</span></li>)}
       </ul>
-      <p class="muted note">Durations: 120, 220, 420, 720 ms. The 3D story is scroll-linked, never time-driven, so it moves only when the visitor scrolls. With reduced motion, every transition is removed and the story shows still images.</p>
+      <p class="muted note">Durations: 120, 220, 420, 720 ms. The 3D story is scroll-linked, never time-driven, so it moves only when the visitor scrolls. With reduced motion, spatial movement stops and the story shows still images. Samples are paused until requested.</p>
     </section>
 
     <section aria-labelledby="il-h">
@@ -134,9 +152,29 @@ const motion = [
   .motion { list-style: none; display: grid; gap: var(--space-s); }
   .motion li { display: grid; grid-template-columns: 12rem 9rem 1fr; gap: var(--space-m); align-items: center; }
   .track { height: 2px; background: var(--line); position: relative; display: block; }
-  .dot { position: absolute; top: -5px; left: 0; width: 12px; height: 12px; background: var(--brand-orange); animation: slide 2.4s infinite alternate; }
+  .dot { position: absolute; top: -5px; left: 0; width: 12px; height: 12px; background: var(--brand-orange); animation: slide 2.4s infinite alternate; animation-play-state: paused; }
+  .motion[data-playing] .dot { animation-play-state: running; }
+  .form-demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-l); }
+  @media (max-width: 40rem) { .type li, .motion li { grid-template-columns: minmax(0, 1fr); } .type span { overflow-wrap: anywhere; } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
   @keyframes slide { to { left: calc(100% - 12px); } }
   .note { max-width: 62ch; }
   .arts { list-style: none; display: grid; gap: var(--space-l); grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
   .arts li { background: var(--surface-raised); padding: var(--space-m); display: grid; gap: var(--space-xs); }
 </style>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-motion-demo]');
+  const samples = document.querySelector<HTMLElement>('.motion');
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  if (button && samples) {
+    const reset = () => { button.hidden = preference.matches; samples.removeAttribute('data-playing'); button.setAttribute('aria-pressed', 'false'); button.textContent = 'Play motion samples'; };
+    reset();
+    preference.addEventListener('change', reset);
+    button.addEventListener('click', () => {
+      const playing = samples.toggleAttribute('data-playing');
+      button.setAttribute('aria-pressed', String(playing));
+      button.textContent = playing ? 'Pause motion samples' : 'Play motion samples';
+    });
+  }
+</script>

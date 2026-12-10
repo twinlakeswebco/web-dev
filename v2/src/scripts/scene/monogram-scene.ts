@@ -346,7 +346,15 @@ export async function mountMonogramScene(canvas: HTMLCanvasElement, opts: SceneO
     new LineDashedMaterial({ color: BRAND.greenLight, dashSize: 0.06, gapSize: 0.05, transparent: true, opacity: 0, depthWrite: false }),
   );
 
-  const art = await buildArtwork(opts.svgUrl, byFill, wireMat, outlineMat);
+  let art: Artwork;
+  try {
+    art = await buildArtwork(opts.svgUrl, byFill, wireMat, outlineMat);
+  } catch (error) {
+    for (const resource of disposables) resource.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+    throw error;
+  }
 
   // ---- Hierarchy --------------------------------------------------------------
   //   root (pointer tilt) > assembly (story yaw/position)

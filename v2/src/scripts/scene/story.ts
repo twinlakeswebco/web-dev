@@ -27,6 +27,9 @@ export function initStory(root: HTMLElement) {
   let scene: SceneHandle | null = null;
   let inView = true;
   let ticking = false;
+  let generation = 0;
+  let starting = false;
+  let suspended = false;
 
   /** Chapter i begins when its top reaches 55% of the viewport (chapter 1 begins at 0). */
   function measure() {
@@ -42,7 +45,7 @@ export function initStory(root: HTMLElement) {
   }
 
   function compute(): number {
-    if (pinned !== null) return Number(pinned);
+    if (pinned !== null && Number.isFinite(Number(pinned))) return Math.min(5, Math.max(0, Number(pinned)));
     const y = window.scrollY;
     for (let i = CHAPTERS - 1; i >= 0; i--) {
       if (y >= starts[i]) {
@@ -92,35 +95,47 @@ export function initStory(root: HTMLElement) {
   }
 
   // ---- Progressive enhancement: the WebGL scene ----------------------------------
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const reduced = prefersReducedMotion();
   const capable = canRunScenes();
   stage.dataset.mode = reduced ? 'still' : capable ? 'loading' : 'static';
-  if (reduced || !capable) return;
+
 
   const start = async () => {
+    if (scene || starting || suspended || motion.matches || !capable) return;
+    const ticket = ++generation;
+    starting = true;
+    stage.dataset.mode = 'loading';
     try {
       const mod = await import('./monogram-scene');
-      scene = await mod.mountMonogramScene(canvas, {
+      if (ticket !== generation) return;
+      const mounted = await mod.mountMonogramScene(canvas, {
         svgUrl: '/assets/brand/twin-lakes-tlwc-monogram.svg',
         screens: {
-          desktop: '/assets/work/next-gen-window-cleaning-desktop.webp',
-          mobile: '/assets/work/next-gen-window-cleaning-mobile.webp',
+          desktop: stage.dataset.clientScreens === 'true' && new URLSearchParams(location.search).get('screens') !== 'withheld' ? '/assets/work/next-gen-window-cleaning-desktop.webp' : '/assets/brand/review-desktop.svg',
+          mobile: stage.dataset.clientScreens === 'true' && new URLSearchParams(location.search).get('screens') !== 'withheld' ? '/assets/work/next-gen-window-cleaning-mobile.webp' : '/assets/brand/review-mobile.svg',
         },
         debug,
-        onFirstFrame: () => (stage.dataset.mode = 'live'),
+        onFirstFrame: () => { if (ticket === generation) stage.dataset.mode = 'live'; },
         onFail: () => fail(),
       });
+      if (ticket !== generation) { mounted.dispose(); return; }
+      scene = mounted;
       scene.setProgress(T);
       scene.jump();
       scene.setActive(inView && !document.hidden);
     } catch (err) {
       if (debug) console.warn('[story] scene unavailable', err);
-      fail();
+      if (ticket === generation) fail();
+    } finally {
+      if (ticket === generation) starting = false;
     }
   };
 
   function fail() {
-    stage!.dataset.mode = 'static';
+    generation++;
+    starting = false;
+    stage!.dataset.mode = motion.matches ? 'still' : 'static';
     scene?.dispose();
     scene = null;
   }
@@ -146,9 +161,14 @@ export function initStory(root: HTMLElement) {
     stage.addEventListener('pointerleave', () => scene?.setPointer(0, 0), { passive: true });
   }
 
-  window.addEventListener('pagehide', () => {
-    scene?.dispose();
-    scene = null;
+  window.addEventListener('pagehide', () => { suspended = true; fail(); });
+  window.addEventListener('pageshow', (event) => {
+    suspended = false;
+    if (event.persisted) { measure(); void start(); }
+  });
+  motion.addEventListener('change', () => {
+    fail();
+    if (!motion.matches) void start();
   });
 
   // Load after the page is interactive and idle, so the scene never competes with

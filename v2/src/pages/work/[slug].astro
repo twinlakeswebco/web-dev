@@ -6,6 +6,7 @@
  */
 import { getCollection, getEntries, type CollectionEntry } from 'astro:content';
 import Base from '@/layouts/Base.astro';
+import { clientScreensAllowed } from '@/lib/preview';
 import { LINKS } from '@/data/site';
 
 export async function getStaticPaths() {
@@ -39,7 +40,7 @@ const blocks = [
       </dl>
     </header>
 
-    {d.screenshots && (
+    {clientScreensAllowed && d.screenshots && (
       <figure class="shots wrap-wide">
         {d.screenshots.desktop && <img class="desk tick-frame" src={d.screenshots.desktop} alt={d.screenshots.alt} width="1440" height="900" fetchpriority="high" decoding="async" />}
         {d.screenshots.mobile && <img class="mob" src={d.screenshots.mobile} alt={`${d.title} on a phone`} width="390" height="844" loading="lazy" decoding="async" />}
@@ -80,13 +81,14 @@ const blocks = [
   .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); border-top: 1px solid var(--ink); margin-top: var(--space-m); }
   .meta div { padding: var(--space-s) var(--space-s) 0 0; }
   .meta dt { font-size: var(--step--2); text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--secondary-ink); font-weight: 600; }
+  .meta a { overflow-wrap: anywhere; }
   .meta dd { margin: 0.3rem 0 0; font-weight: 600; }
   .shots { display: grid; grid-template-columns: 1fr; gap: var(--space-m); margin-block: var(--space-l) var(--space-2xl); align-items: end; }
   @media (min-width: 56rem) { .shots { grid-template-columns: 1fr 22%; } }
   .shots img { border: 1px solid var(--line-strong); width: 100%; }
   .shots .mob { border-radius: 14px; max-width: 18rem; }
   .shots figcaption { grid-column: 1 / -1; }
-  .body { display: grid; gap: var(--space-xl); grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+  .body { display: grid; gap: var(--space-xl); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
   .block { border-top: 1px solid var(--line); padding-top: var(--space-m); display: grid; gap: var(--space-xs); align-content: start; }
   .block ul { padding-left: 1.1rem; display: grid; gap: var(--space-2xs); color: var(--ink-muted); }
   .case-foot { margin-top: var(--space-2xl); display: grid; gap: var(--space-xl); }

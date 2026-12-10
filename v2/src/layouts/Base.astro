@@ -31,6 +31,17 @@ const ogImage = `${SITE.url}/assets/twin-lakes-social.jpg?v=20261017`;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name,
+      legalName: SITE.legalName, url: SITE.url, email: SITE.email,
+      founder: { '@type': 'Person', name: SITE.owner },
+      areaServed: SITE.region,
+      logo: `${SITE.url}/assets/twin-lakes-tlwc-monogram.png`,
+    }).replace(/</g, '\u003c')} />
+    <meta property="og:image:alt" content="Twin Lakes Web Co." />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#141413" />
     <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml" />

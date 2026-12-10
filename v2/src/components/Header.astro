@@ -38,9 +38,9 @@ const { onStage = false } = Astro.props;
     transition: background var(--dur-3) var(--ease-out), color var(--dur-3) var(--ease-out), border-color var(--dur-3);
   }
   .site-header[data-on-stage] {
-    --surface: var(--charcoal-950); --ink: var(--cream-200); --line: #2a2927; --line-strong: #46443f; --focus: var(--cream-200);
+    --surface: var(--charcoal-950); --surface-raised: var(--charcoal-850); --surface-sunken: var(--charcoal-900); --ink: var(--cream-200); --line: #2a2927; --line-strong: #46443f; --focus: var(--cream-200);
   }
-  .bar { height: 100%; display: flex; align-items: center; gap: var(--space-l); }
+  .bar { height: 100%; display: flex; align-items: center; gap: var(--space-s); }
   .brand { display: block; color: var(--ink); flex: none; }
   .wordmark { width: clamp(150px, 12vw + 60px, 210px); height: auto; aspect-ratio: 2012 / 450; }
   nav { margin-left: auto; }
@@ -73,3 +73,10 @@ const { onStage = false } = Astro.props;
     .inline-nav { display: flex; }
   }
 </style>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.menu');
+  menu?.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
+  });
+</script>
