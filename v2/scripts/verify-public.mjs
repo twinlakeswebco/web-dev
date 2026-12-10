@@ -1,6 +1,6 @@
 import { readdir, readFile, access } from 'node:fs/promises';
 import assert from 'node:assert/strict';
-for (const path of ['dist/assets/work', 'dist/assets/story/poster-5-720.webp', 'dist/assets/story/poster-5-1200.webp']) {
+for (const path of ['dist/assets/work', 'dist/assets/story/local', 'dist/assets/story/poster-5-720.webp', 'dist/assets/story/poster-5-1200.webp']) {
  let exists = true; try { await access(path); } catch { exists = false; }
  assert.equal(exists, false, `Client-only asset in public output: ${path}`);
 }

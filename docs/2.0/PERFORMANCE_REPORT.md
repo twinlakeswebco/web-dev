@@ -37,3 +37,24 @@ Screen reader (VoiceOver/NVDA), physical phones, browser Back cache behavior, Fi
 ## Deployed preview checks
 
 The isolated Pages deployment served homepage, design system, prototype and case study with HTTP 200 and X-Robots-Tag noindex/nofollow. robots.txt disallows all. A client screenshot URL and client-bearing device poster URL both returned 404, while the neutral review poster returned 200 image/webp. The public build guard passed.
+
+## Follow-up: live performance, verified lakes and Hannah, 2026-12-10
+
+A fresh isolated baseline build of commit `51e088b` at localhost:4323 was compared with the revised built output at :4322 using the same Lighthouse script, default mobile throttling and SwiftShader. Runs were sequential, with no other browser benchmark running.
+
+| Build / path | Performance | Accessibility / best practices | SEO | LCP | CLS | TBT |
+|---|---:|---:|---:|---:|---:|---:|
+| Fresh 51e088b / off | 100 | 100 / 100 | 69 | 0.906s | 0 | 0ms |
+| Fresh 51e088b / force | 69 | 100 / 100 | 69 | 0.903s | 0 | 5515ms |
+| Revised / off | 100 | 100 / 100 | 69 | 1.053s | 0 | 0ms |
+| Revised / force | 70 | 100 / 100 | 69 | 1.052s | 0 | 2763ms |
+| Final / off | 100 | 100 / 100 | 69 | 1.054s | 0 | 0ms |
+| Final / force | 71 | 100 / 100 | 69 | 1.052s | 0 | 2174ms |
+
+Forced live TBT fell about 61% in the final run (about 50% in the earlier run); the 95+ target is still unmet. The five chapters, original triangle detail and lighting were preserved. Hero draw calls fell 18 → 12 with the same 41,168 rendered triangles including the shadow pass. Geometry allocations observed after the scroll sweep fell 33 → 20. These are structural wins, not evidence of 60fps on phones.
+
+The seven-second, 4× CPU-throttled software scroll sample varied substantially (initial baseline median 33.4ms / p95 183.3ms; optimized sample 50ms / 300ms). Sustained frame-rate improvement is **not established**. Native WebGL context creation and software-driver synchronization remain significant. Use physical GPU and thermal tests for the next performance decision; do not lower animation detail to make a software score look better. Raw Lighthouse, profile and visual captures are retained locally under `v2/.artifacts/review-2026-12-10/` (ignored).
+
+Revised built output: 25 Chromium/WebKit tests passed, five WebKit-specific WebGL tests intentionally skipped. Added checks cover Hannah as the single featured entry, closed lake polygons, and baked-lighting failure fallback. Existing reverse-scroll, texture failure, runtime reduced-motion, context-loss, persisted lifecycle, keyboard, six-route/five-width and light/dark axe checks passed. Astro check returned zero errors, warnings or hints. Public asset exclusion and noindex checks passed.
+
+Visual review covered T=0, 1.65, 2.92, 3.55, 4.7 at 1440×900 and 390×844. Hannah's actual screenshots fit both screens with matching aspect ratios. No page errors were recorded. Lake provenance and an unobscured review SVG are documented in LAKE_PROVENANCE.md. No physical-device, screen-reader, Firefox or Edge pass is implied.

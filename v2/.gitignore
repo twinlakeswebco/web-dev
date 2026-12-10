@@ -3,3 +3,10 @@ dist/
 .astro/
 test-results/
 public/assets/blog/
+
+# Local-only client-bearing renders; never published by default builds.
+/public/assets/story/local/
+
+/.artifacts/
+
+/public/assets/work/local/

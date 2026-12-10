@@ -6,7 +6,7 @@ location: Greenville, Indiana
 status: launched
 summary: Eight days after his first inquiry, teenage entrepreneur Cayden Settle had a website where homeowners and storefront managers could see his work and ask him for a quote.
 order: 1
-featured: true
+featured: false
 liveUrl: https://ngwindowcleaning.com/
 productionCaseStudy: https://www.twinlakesweb.com/work/next-gen-window-cleaning/
 screenshots:

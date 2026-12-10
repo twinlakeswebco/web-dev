@@ -7,8 +7,8 @@
  *   still   prefers-reduced-motion: same as static, without transitions
  *   live    three.js scene rendered over the posters
  */
-import { getEntry } from 'astro:content';
-import { LAKES, LEITCHFIELD, VIEW, smoothPath, traces } from '@/lib/landscape';
+import { getCollection } from 'astro:content';
+import { LAKES, LEITCHFIELD, VIEW, lakePath, traces } from '@/lib/landscape';
 import { clientScreensAllowed } from '@/lib/preview';
 import { LINKS } from '@/data/site';
 
@@ -16,7 +16,9 @@ interface Props { headingLevel?: 'h1' | 'h2' }
 const { headingLevel = 'h1' } = Astro.props;
 const Heading = headingLevel;
 
-const featured = await getEntry('projects', 'next-gen-window-cleaning');
+const featuredProjects = await getCollection('projects', p => p.data.featured && p.data.status === 'launched');
+if (featuredProjects.length !== 1) throw new Error('Expected one featured project');
+const featured = featuredProjects[0];
 if (!featured) throw new Error('featured project missing');
 const f = featured.data;
 const routes = traces();
@@ -48,7 +50,7 @@ const layers = [
     </header>
 
     <!-- The stage -->
-    <div class="stage" data-stage data-client-screens={String(clientScreensAllowed)} data-chapter="1" data-mode="static" aria-hidden="true">
+    <div class="stage" data-stage data-client-screens={String(clientScreensAllowed)} data-screen-desktop={clientScreensAllowed ? f.screenshots?.desktop : undefined} data-screen-mobile={clientScreensAllowed ? f.screenshots?.mobile : undefined} data-chapter="1" data-mode="static" aria-hidden="true">
       <div class="stage-frame">
         <img class="topo" src="/assets/generated/topo.svg" alt="" width="1000" height="700" loading="lazy" decoding="async" />
         <svg class="land" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} preserveAspectRatio="xMidYMid slice" focusable="false">
@@ -59,10 +61,9 @@ const layers = [
           <g class="traces">
             {routes.map((r) => <path d={r.d} pathLength="1" />)}
           </g>
-          {import.meta.env.DEV && LAKES.map((lake) => (
+          {LAKES.map((lake) => (
             <g class={`lake lake-${lake.id}`}>
-              <path class="lake-main" d={smoothPath(lake.main)} pathLength="1" />
-              {lake.arms.map((arm) => <path class="lake-arm" d={smoothPath(arm)} pathLength="1" />)}
+              <path class="lake-main" d={lakePath(lake.rings)} fill-rule="evenodd" pathLength="1" />
               <text x={lake.label[0]} y={lake.label[1]} class="lake-label">{lake.name.toUpperCase()}</text>
             </g>
           ))}
@@ -83,8 +84,8 @@ const layers = [
           <img src="/assets/story/poster-3-720.webp" alt="" width="1200" height="1256" loading="lazy" decoding="async" />
         </picture>
         <picture class="poster poster-5">
-          <source type="image/webp" srcset={clientScreensAllowed ? "/assets/story/poster-5-720.webp 720w, /assets/story/poster-5-1200.webp 1200w" : "/assets/story/poster-5-review-720.webp 720w, /assets/story/poster-5-review-1200.webp 1200w"} sizes="(min-width: 56rem) 58vw, 100vw" />
-          <img src={clientScreensAllowed ? "/assets/story/poster-5-720.webp" : "/assets/story/poster-5-review-720.webp"} alt="" width="1200" height="1256" loading="lazy" decoding="async" />
+          <source type="image/webp" srcset={clientScreensAllowed ? "/assets/story/local/poster-hannah-720.webp 720w, /assets/story/local/poster-hannah-1200.webp 1200w" : "/assets/story/poster-5-review-720.webp 720w, /assets/story/poster-5-review-1200.webp 1200w"} sizes="(min-width: 56rem) 58vw, 100vw" />
+          <img src={clientScreensAllowed ? "/assets/story/local/poster-hannah-720.webp" : "/assets/story/poster-5-review-720.webp"} alt="" width="1200" height="1256" loading="lazy" decoding="async" />
         </picture>
 
         <canvas class="canvas" data-stage-canvas></canvas>
@@ -92,7 +93,7 @@ const layers = [
         <div class="fig">
           <span class="fig-n">FIG.</span>
           <span class="fig-c c1">01 / Twin Lakes monogram, extruded from the vector master</span>
-          <span class="fig-c c2">{import.meta.env.DEV ? '02 / Grayson County, schematic' : '02 / Landscape study, lake outlines pending'}</span>
+          <span class="fig-c c2">02 / USGS lake shorelines · illustrative contours</span>
           <span class="fig-c c3">03 / Exploded view, four layers</span>
           <span class="fig-c c4">04 / Assembly</span>
           <span class="fig-c c5">05 / {f.title}, desktop and mobile</span>
@@ -109,6 +110,7 @@ const layers = [
         <p>Twin Lakes Web Co. is named for Rough River Lake and Nolin Lake, the two reservoirs that frame Grayson County. This is where I live, raise my family, and do the work.</p>
         <p>Being local means I understand seasonal businesses, rural connections, and the way word travels here. It does not limit who I build for. The same standards serve a contractor in Leitchfield and a window cleaner in southern Indiana.</p>
       </div>
+      <p class="map-credit muted">Lake shorelines: <a href="https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/12">USGS National Hydrography Dataset</a>. Background contours are illustrative. <a href="/assets/generated/lakes.svg">View lake outlines</a>.</p>
       <dl class="facts">
         <div><dt>Based in</dt><dd>Grayson County, KY</dd></div>
         <div><dt>Owned by</dt><dd>Casey Keown, independently</dd></div>
@@ -155,7 +157,7 @@ const layers = [
       </div>
       {clientScreensAllowed && <figure class="proof-shots">
         <img src={f.screenshots?.desktop} alt={f.screenshots?.alt} width="1440" height="900" loading="lazy" decoding="async" />
-        <img class="m" src={f.screenshots?.mobile} alt={`${f.title} on a phone`} width="390" height="844" loading="lazy" decoding="async" />
+        <img class="m" src={f.screenshots?.mobile} alt={`${f.title} on a phone`} width="780" height="1690" loading="lazy" decoding="async" />
       </figure>}
     </section>
   </div>
@@ -250,8 +252,8 @@ const layers = [
   }
   .lake path { stroke: #9fb08f; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - clamp(0, (var(--story-t) - 0.95) * 2.2, 1)); }
   .lake { opacity: calc(1 - 0.85 * clamp(0, (var(--story-t) - 1.95) * 4, 1)); }
-  .lake-main { stroke-width: 9; }
-  .lake-arm { stroke-width: 4.5; }
+  .land .lake-main { stroke-width: 1.25; fill: rgb(159 176 143 / calc(0.09 * clamp(0, (var(--story-t) - 0.95) * 2.2, 1))); }
+  .map-credit { font-size: var(--text-small); margin-top: var(--space-m); }
   .land text { font: 600 11px/1 var(--font-mono); letter-spacing: 0.12em; fill: #a09b92; }
   .lake-label { opacity: clamp(0, (var(--story-t) - 1.25) * 3, 1); }
   .marker { opacity: calc(clamp(0, (var(--story-t) - 1.2) * 3, 1) * (1 - clamp(0, (var(--story-t) - 2.3) * 3, 1))); }

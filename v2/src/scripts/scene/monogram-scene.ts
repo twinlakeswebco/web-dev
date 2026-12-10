@@ -13,7 +13,7 @@
  *                             pin grows into a phone
  *   T = 4..5  Proof           the devices settle on the featured project
  *
- * The geometry is generated at runtime from the production vector artwork
+ * The geometry is baked losslessly at authoring time from the production vector artwork
  * (/assets/brand/twin-lakes-tlwc-monogram.svg), so the sculpture keeps the logo's exact
  * outlines, proportions, orientation, and colors. Nothing is traced or redrawn.
  *
@@ -24,13 +24,12 @@
 import {
   AmbientLight,
   BufferGeometry,
+  BufferAttribute,
   Box3,
   CanvasTexture,
   CircleGeometry,
   Color,
   DirectionalLight,
-  EdgesGeometry,
-  ExtrudeGeometry,
   Float32BufferAttribute,
   Group,
   LineBasicMaterial,
@@ -39,7 +38,6 @@ import {
   LineSegments,
   Material,
   MathUtils,
-  Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -48,7 +46,6 @@ import {
   PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
-  PMREMGenerator,
   Scene,
   ShadowMaterial,
   SRGBColorSpace,
@@ -56,15 +53,12 @@ import {
   TextureLoader,
   Vector3,
   WebGLRenderer,
-  type BufferAttribute,
 } from 'three';
-import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { loadStudioEnvironment } from './environment';
 
 
 export interface SceneOptions {
-  svgUrl: string;
   screens: { desktop: string; mobile: string };
   onFirstFrame?: () => void;
   onFail?: (reason: string) => void;
@@ -99,8 +93,6 @@ const LID_D = 0.09;
 const FACE_Z = LID_D / 2 + 0.0015;
 const SCREEN_W = 3.52;
 const SCREEN_H = 2.2; // 16:10, matches the 1440x900 screenshots
-const MONO_W = 3.0;
-const MONO_DEPTH = 0.12;
 const MONO_Z = FACE_Z + 0.035; // standoff from the plate, so it casts a real shadow
 const HINGE_Y = -LID_H / 2;
 const PHONE_W = 0.92;
@@ -123,84 +115,32 @@ const BRAND = {
 interface Artwork {
   meshes: Mesh[];
   edges: LineSegments[];
-  outlines: LineLoop[];
+  outlines: LineSegments[];
   height: number;
 }
-
-/** Mirror geometry in Y in place and keep faces outward-facing. */
-function mirrorY(geo: BufferGeometry, scale: number) {
-  geo.applyMatrix4(new Matrix4().makeScale(scale, -scale, scale));
-  // A mirror reverses triangle winding; swap the 2nd and 3rd vertex of every triangle.
-  for (const name of Object.keys(geo.attributes)) {
-    const attr = geo.attributes[name] as BufferAttribute;
-    const n = attr.itemSize;
-    const a = attr.array as Float32Array;
-    for (let i = 0; i < attr.count; i += 3) {
-      for (let k = 0; k < n; k++) {
-        const j1 = (i + 1) * n + k;
-        const j2 = (i + 2) * n + k;
-        const tmp = a[j1];
-        a[j1] = a[j2];
-        a[j2] = tmp;
-      }
+async function buildArtwork(materials: Record<string, MeshStandardMaterial>, lineMat: LineBasicMaterial, outlineMat: LineBasicMaterial): Promise<Artwork> {
+  const [response, manifest] = await Promise.all([fetch('/assets/scene/monogram-geometry.bin'), fetch('/assets/scene/monogram-geometry.json')]);
+  if (!response.ok || !response.body || !manifest.ok) throw new Error('Monogram geometry unavailable');
+  const [buffer, data] = await Promise.all([
+    new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), manifest.json(),
+  ]);
+  type PackedGeometry = Record<string, { offset: number; count: number }>;
+  const loader = { parse(packed: PackedGeometry) {
+    const geometry = new BufferGeometry();
+    for (const [name, { offset, count }] of Object.entries(packed)) {
+      if (name === 'index') geometry.setIndex(new BufferAttribute(new Uint32Array(buffer, offset, count), 1));
+      else geometry.setAttribute(name, new BufferAttribute(new Float32Array(buffer, offset, count), 3));
     }
-    attr.needsUpdate = true;
-  }
-}
-
-async function buildArtwork(svgUrl: string, materials: Record<string, MeshStandardMaterial>, lineMat: LineBasicMaterial, outlineMat: LineBasicMaterial): Promise<Artwork> {
-  const res = await fetch(svgUrl);
-  if (!res.ok) throw new Error(`monogram svg ${res.status}`);
-  const data = new SVGLoader().parse(await res.text());
-
-  // viewBox of the production file: 120 94 1323 840
-  const vb = { x: 120, y: 94, w: 1323, h: 840 };
-  const s = MONO_W / vb.w;
-  const cx = vb.x + vb.w / 2;
-  const cy = vb.y + vb.h / 2;
-
-  const meshes: Mesh[] = [];
-  const edges: LineSegments[] = [];
-  const outlines: LineLoop[] = [];
-
-  for (const path of data.paths) {
-    const fill = String((path.userData?.style as { fill?: string } | undefined)?.fill ?? '').toUpperCase();
-    const mat = materials[fill];
-    if (!mat) continue;
-    const shapes = path.toShapes();
-    const depthSvg = MONO_DEPTH / s;
-    const geo = new ExtrudeGeometry(shapes, {
-      depth: depthSvg,
-      curveSegments: 4,
-      bevelEnabled: true,
-      bevelThickness: 0.012 / s,
-      bevelSize: 0.006 / s,
-      bevelSegments: 2,
-    });
-    geo.translate(-cx, -cy, 0);
-    mirrorY(geo, s);
-    geo.computeBoundingBox();
-    const mesh = new Mesh(geo, mat);
+    return geometry;
+  } };
+  const meshes = data.meshes.map((item: { fill: string; geometry: PackedGeometry }) => {
+    const mesh = new Mesh(loader.parse(item.geometry), materials[item.fill]);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    meshes.push(mesh);
-
-    const edgeGeo = new EdgesGeometry(geo, 28);
-    edges.push(new LineSegments(edgeGeo, lineMat));
-
-    for (const shape of shapes) {
-      const loops = [shape.getPoints(6), ...shape.holes.map((h) => h.getPoints(6))];
-      for (const pts of loops) {
-        const g = new BufferGeometry();
-        const arr: number[] = [];
-        for (const p of pts) arr.push((p.x - cx) * s, -(p.y - cy) * s, 0);
-        g.setAttribute('position', new Float32BufferAttribute(arr, 3));
-        outlines.push(new LineLoop(g, outlineMat));
-      }
-    }
-  }
-  if (meshes.length === 0) throw new Error('monogram svg had no brand-colored paths');
-  return { meshes, edges, outlines, height: vb.h * s };
+    mesh.geometry.computeBoundingBox();
+    return mesh;
+  });
+  return { meshes, edges: [new LineSegments(loader.parse(data.edges), lineMat)], outlines: [new LineSegments(loader.parse(data.outlines), outlineMat)], height: data.height };
 }
 
 // ---------------------------------------------------------------------------
@@ -278,6 +218,10 @@ export async function mountMonogramScene(canvas: HTMLCanvasElement, opts: SceneO
     powerPreference: 'high-performance',
     preserveDrawingBuffer: !!opts.debug,
   });
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
+  // Query the capability before uploads/draws, avoiding a synchronous GPU drain
+  // when the first screenshot texture asks for anisotropic filtering.
+  renderer.capabilities.getMaxAnisotropy();
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = NeutralToneMapping;
@@ -287,25 +231,27 @@ export async function mountMonogramScene(canvas: HTMLCanvasElement, opts: SceneO
 
   const narrow = () => (canvas.parentElement?.clientWidth ?? 800) < 560;
   let dprCap = Math.min(window.devicePixelRatio || 1, narrow() ? 1.5 : 1.75);
-  renderer.setPixelRatio(dprCap);
+
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 0.1, 100);
 
   // Studio light: a soft room for reflections, a warm key from upper left that casts the
   // shadows, a cool rim from behind right to separate charcoal from charcoal.
-  const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const envRT = pmrem.fromScene(room, 0.04);
-  scene.environment = envRT.texture;
+  try {
+    const environment = track(await loadStudioEnvironment());
+    renderer.initTexture(environment);
+    // The bake uses render-target cube orientation. Mark only after upload, so the
+    // material does not apply the X reflection intended for image-based cube maps.
+    environment.isRenderTargetTexture = true;
+    scene.environment = environment;
+  } catch (error) {
+    for (const resource of disposables) resource.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+    throw error;
+  }
   scene.environmentIntensity = 0.55;
-  room.traverse((o) => {
-    const m = o as Mesh;
-    m.geometry?.dispose?.();
-    (m.material as Material | undefined)?.dispose?.();
-  });
-  pmrem.dispose();
-  track(envRT);
 
   scene.add(new AmbientLight(0xffffff, 0.12));
   const key = new DirectionalLight(new Color('#fff1e0'), 2.4);
@@ -348,7 +294,7 @@ export async function mountMonogramScene(canvas: HTMLCanvasElement, opts: SceneO
 
   let art: Artwork;
   try {
-    art = await buildArtwork(opts.svgUrl, byFill, wireMat, outlineMat);
+    art = await buildArtwork(byFill, wireMat, outlineMat);
   } catch (error) {
     for (const resource of disposables) resource.dispose();
     renderer.dispose();
@@ -512,12 +458,15 @@ export async function mountMonogramScene(canvas: HTMLCanvasElement, opts: SceneO
   const cameraUp = new Vector3();
   const cameraBack = new Vector3();
 
+  let bufferWidth = 0, bufferHeight = 0, bufferDpr = 0;
   function size() {
     const el = canvas.parentElement!;
     const w = el.clientWidth;
     const h = el.clientHeight;
     if (!w || !h) return;
-    renderer.setSize(w, h, false);
+    if (w === bufferWidth && h === bufferHeight && dprCap === bufferDpr) return;
+    bufferWidth = w; bufferHeight = h; bufferDpr = dprCap;
+    renderer.setDrawingBufferSize(w, h, dprCap);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     dirty = true;
@@ -717,7 +666,6 @@ export async function mountMonogramScene(canvas: HTMLCanvasElement, opts: SceneO
     if (avg > 30) {
       if (dprCap > 1) {
         dprCap = Math.max(1, dprCap - 0.25);
-        renderer.setPixelRatio(dprCap);
         size();
       } else if (shadowsOn) {
         shadowsOn = false;
@@ -745,6 +693,7 @@ export async function mountMonogramScene(canvas: HTMLCanvasElement, opts: SceneO
 
   // First pose and frame
   pose(0);
+  await renderer.compileAsync(scene, camera);
   schedule();
 
   return {

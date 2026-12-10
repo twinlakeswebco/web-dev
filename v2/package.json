@@ -10,11 +10,13 @@
     "preview": "astro preview",
     "check": "astro check",
     "test:e2e": "playwright test",
-    "prebuild": "node scripts/sync-blog-images.ts",
+    "prebuild": "node scripts/verify-scene.mjs && node scripts/sync-blog-images.ts",
     "predev": "node scripts/sync-blog-images.ts",
     "posters": "node tests/posters.mjs",
     "verify:public": "node scripts/verify-public.mjs",
-    "test:performance": "node tests/performance.mjs"
+    "test:performance": "node tests/performance.mjs",
+    "bake:scene": "node tests/bake-artwork.mjs && node tests/bake-environment.mjs",
+    "capture:hannah": "node tests/capture-hannah.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

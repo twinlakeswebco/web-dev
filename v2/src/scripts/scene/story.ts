@@ -115,10 +115,9 @@ export function initStory(root: HTMLElement) {
       canvas!.replaceWith(freshCanvas);
       canvas = freshCanvas;
       const mounted = await mod.mountMonogramScene(canvas, {
-        svgUrl: '/assets/brand/twin-lakes-tlwc-monogram.svg',
         screens: {
-          desktop: stage.dataset.clientScreens === 'true' && new URLSearchParams(location.search).get('screens') !== 'withheld' ? '/assets/work/next-gen-window-cleaning-desktop.webp' : '/assets/brand/review-desktop.svg',
-          mobile: stage.dataset.clientScreens === 'true' && new URLSearchParams(location.search).get('screens') !== 'withheld' ? '/assets/work/next-gen-window-cleaning-mobile.webp' : '/assets/brand/review-mobile.svg',
+          desktop: stage.dataset.clientScreens === 'true' && new URLSearchParams(location.search).get('screens') !== 'withheld' ? stage.dataset.screenDesktop! : '/assets/brand/review-desktop.svg',
+          mobile: stage.dataset.clientScreens === 'true' && new URLSearchParams(location.search).get('screens') !== 'withheld' ? stage.dataset.screenMobile! : '/assets/brand/review-mobile.svg',
         },
         debug,
         onFirstFrame: () => { if (ticket === generation) stage.dataset.mode = 'live'; },

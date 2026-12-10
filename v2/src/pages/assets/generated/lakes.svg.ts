@@ -1,0 +1,6 @@
+import { LAKES, LEITCHFIELD, lakePath } from '@/lib/landscape';
+export function GET() {
+ const [x,y]=LEITCHFIELD;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-labelledby="title desc"><title id="title">Rough River Lake and Nolin Lake, Kentucky</title><desc id="desc">North-up USGS National Hydrography Dataset shorelines at a common scale. Rough River Lake lies northwest of Leitchfield and Nolin Lake southeast. Simplified for display, not navigation.</desc><rect width="1000" height="700" fill="#242424"/><g fill="#64745a" fill-opacity=".3" stroke="#9fb08f" stroke-width="1.4">${LAKES.map(l=>`<path fill-rule="evenodd" d="${lakePath(l.rings)}"/>`).join('')}</g><g fill="#f6f1e8" font-family="system-ui,sans-serif" font-size="18">${LAKES.map(l=>`<text x="${l.label[0]}" y="${l.label[1]}">${l.name}</text>`).join('')}<text x="${x+15}" y="${y+6}">Leitchfield</text><text x="48" y="55">N ↑</text><text x="48" y="674" font-size="13" fill="#d9d6d0">USGS NHD · Shoreline records 2020 / 2022 · Display projection, north up</text></g><circle cx="${x}" cy="${y}" r="5" fill="#f47a3c"/></svg>`;
+ return new Response(svg,{headers:{'Content-Type':'image/svg+xml'}});
+}

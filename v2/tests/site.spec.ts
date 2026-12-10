@@ -93,3 +93,24 @@ test('failed textures retain the static fallback', async ({ page, browserName })
  await expect(page.locator('[data-stage]')).toHaveAttribute('data-mode','static', {timeout:30000});
  await expect(page.locator('.poster-5')).toBeVisible();
 });
+
+test('Hannah is the single featured project and screenshots follow publication settings', async ({ page }) => {
+ await page.goto('/?scene=off');
+ await expect(page.locator('#proof-h')).toHaveText('Hannah Keown Homes');
+ await expect(page.locator('.chapter-proof a').first()).toHaveAttribute('href','/work/hannah-keown-homes/');
+ const stage=page.locator('[data-stage]');
+ if(await stage.getAttribute('data-client-screens')==='true') {
+  await expect(stage).toHaveAttribute('data-screen-desktop', /hannah-keown-homes-desktop/);
+  await expect(stage).toHaveAttribute('data-screen-mobile', /hannah-keown-homes-mobile/);
+ }
+ await expect(page.locator('.lake')).toHaveCount(2);
+ for(const path of await page.locator('.lake-main').all()) expect((await path.getAttribute('d'))?.endsWith('Z')).toBe(true);
+});
+test('failed baked lighting preserves the poster and content', async ({ page, browserName }) => {
+ test.skip(browserName !== 'chromium');
+ await page.route('**/assets/scene/studio-environment.bin',r=>r.fulfill({status:404,body:'unavailable'}));
+ await page.goto('/?scene=force');
+ await expect(page.locator('[data-stage]')).toHaveAttribute('data-mode','static',{timeout:30000});
+ await expect(page.locator('.poster-1')).toBeVisible();
+ await expect(page.locator('h1')).toContainText('Websites built here.');
+});

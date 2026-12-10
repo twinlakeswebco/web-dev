@@ -14,7 +14,7 @@ In `v2/`, run `npm ci && npm run dev`. Open http://localhost:4321/ for the compl
 2. Transformation: hinged plate to laptop, wire to keyboard, pin to phone. Texture readiness and error handling are tested.
 3. Design preview: input/help/error/disabled states, focus on light and charcoal, mobile type/motion examples, optional play/pause samples.
 4. Homepage: retained creative direction, responsive package comparison, semantic metadata and native navigation.
-5. Public preview: client screens withheld, neutral device screens clearly labeled, raw screenshot assets excluded. Provisional geographic lake strokes omitted.
+5. Public preview: client screens withheld, neutral device screens clearly labeled, raw screenshot assets excluded. Verified USGS lake outlines included with attribution and an unobscured review SVG.
 
 ## Confirmed owner choices
 
@@ -22,9 +22,9 @@ Start a Project / Explore My Work; Starting at; all client screenshots local-onl
 
 ## Open gates
 
-- Verified Rough River and Nolin outline data, provenance and geographic review. Local schematic is not approved geography.
+- Owner visual review of the verified USGS lake illustration; provenance is documented in LAKE_PROVENANCE.md.
 - Permission for all three client screenshot sets.
-- Forced-software live performance misses target (69); physical GPU/mobile performance remains unmeasured.
+- Forced-software live performance misses target (71), despite about 60% lower blocking time; physical GPU/mobile performance remains unmeasured.
 - Physical-device and screen-reader testing, Firefox/Edge, full memory/interaction profiling.
 - Full migration parity and production release require separate explicit authorization.
 
@@ -37,3 +37,10 @@ Isolated Cloudflare Pages review: https://twin-lakes-2-review.pages.dev
 Project `twin-lakes-2-review` in the owner's original Cloudflare account. Git source is `twinlakeswebco/web-dev`, branch `twin-lakes-2.0`; other branch previews are disabled. Root `v2`, command `npm ci && npm run build && npm run verify:public`, output `dist`. No custom domains, Workers or database bindings. Only the new project's deployment settings were created. Initial deployment of `a42bd93` succeeded. The subsequent lifecycle checkpoint fixes canvas recreation and adds four passing built-output scene regressions. Automatic builds track this development branch only.
 
 The review URL is public and noindex, not authenticated. Client screenshots and client-bearing posters are absent from its build. Local assets already present in the original Git history were not republished as new renders. The cloud build explicitly verifies asset exclusion before deployment. Review approval is not permission to migrate or release production.
+
+
+## Latest continuation
+
+Hannah Keown Homes replaces Next Gen as the single featured project under 05 / Selected work, including the case-study link and local animated device screens. High-resolution screenshots were captured directly from her live site on 2026-12-10. Their publication remains pending the owner's answer to the separate review-URL permission question; this feature request did not silently revoke the earlier local-only restriction. New captures and client-bearing posters are in ignored local asset directories, not committed or uploaded. Run `npm run capture:hannah && npm run posters` with the dev server running to reproduce them in another checkout.
+
+The performance checkpoint removes runtime SVG tessellation and room-light generation while preserving geometry and lighting, batches draw calls, and prevents repeated drawing-buffer allocation. See PERFORMANCE_REPORT.md for measured gains and remaining software-rendering limits. Verified lakes replace sketches in both local and public previews. Production remains untouched.

@@ -8,7 +8,7 @@
 | D-04 | Keep Starting at | Owner confirmed in this chat, 2026-12-10 |
 | D-05 | Keep all three client screenshot sets local-only pending permission | Owner confirmed in this chat, 2026-12-10; public build removes files and device posters |
 | D-06 | Maintain featured Next Gen case-study copy; public screens explicitly withheld | No invented replacement client work |
-| D-07 | Lake outlines are not verified; never present sketches as real geography | Overpass data request was denied; no verified outline obtained. Local schematic retained for review, public lake strokes omitted |
+| D-07 | Use verified USGS NHD Kentucky polygons; keep decorative terrain labeled | Resolved 2026-12-10 using GNIS 00502393 and 00499511. See LAKE_PROVENANCE.md; no further Overpass requests |
 | D-08 | Use wider exploded spacing and projected visible bounds | Independently reproduced crowded chapter 3; inspected revised desktop frames |
 | D-09 | Use TypeScript 6 with Astro checker | TypeScript 7 did not satisfy checker's declared peer support |
 | D-10 | New noindex Cloudflare Pages review project, no custom domain or existing bindings | Handoff preview architecture retained; no production Worker modifications |

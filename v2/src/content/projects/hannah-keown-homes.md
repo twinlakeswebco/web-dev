@@ -6,10 +6,12 @@ location: Grayson and Hardin Counties, Kentucky
 status: launched
 summary: A real estate website that brings property search, buyer and seller resources, and a clear path to contact Hannah into one place.
 order: 3
+featured: true
 liveUrl: https://hannahkeownhomes.com/
 productionCaseStudy: https://www.twinlakesweb.com/work/hannah-keown-homes/
 screenshots:
-  desktop: /assets/work/hannah-keown-homes-desktop.webp
+  mobile: /assets/work/local/hannah-keown-homes-mobile.webp
+  desktop: /assets/work/local/hannah-keown-homes-desktop.webp
   alt: The Hannah Keown Homes homepage, headlined "Grayson and Hardin County Real Estate. Done the Right Way."
 requirements:
   - Support visitors ready to look at homes, ask about selling, or learn the process.
