@@ -1,0 +1,39 @@
+---
+import Base from '@/layouts/Base.astro';
+import Story from '@/components/Story.astro';
+---
+<Base title="Monogram prototype | Twin Lakes Web Co. 2.0" description="Standalone prototype of the Twin Lakes Web Co. 2.0 signature animation." headerOnStage>
+  <Story />
+  <section class="after wrap">
+    <p class="index"><b>END</b><i>/</i>Prototype</p>
+    <h2 class="title">End of the standalone sequence.</h2>
+    <p class="muted">This route isolates the signature animation from the homepage. Add <code>?debug</code> for the frame inspector, <code>?scene=off</code> for the static fallback, and test reduced motion with your system setting.</p>
+    <p><a class="text-link" href="/">See it in the homepage concept</a></p>
+  </section>
+  <div class="hud" data-hud hidden></div>
+</Base>
+
+<script>
+  if (new URLSearchParams(location.search).has('debug')) {
+    const hud = document.querySelector<HTMLElement>('[data-hud]')!;
+    hud.hidden = false;
+    let frames = 0, last = performance.now(), fps = 0;
+    const loop = (now: number) => {
+      frames++;
+      if (now - last > 500) { fps = Math.round((frames * 1000) / (now - last)); frames = 0; last = now; }
+      const d = (window as unknown as { __tlDebug?: Record<string, unknown> }).__tlDebug;
+      const stage = document.querySelector<HTMLElement>('[data-stage]');
+      hud.textContent = `mode ${stage?.dataset.mode} · chapter ${stage?.dataset.chapter} · T ${d ? Number(d.T).toFixed(3) : '-'} · rAF ${fps}/s · dpr ${d?.dpr ?? '-'} · calls ${d?.calls ?? '-'} · tris ${d?.tris ?? '-'} · shadows ${d?.shadows ?? '-'}`;
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+</script>
+
+<style>
+  .after { padding-block: var(--space-3xl); display: grid; gap: var(--space-s); max-width: 60ch; }
+  .hud {
+    position: fixed; left: 12px; bottom: 12px; z-index: 99; padding: 6px 10px;
+    font: 12px/1.4 var(--font-mono); background: #000c; color: #9fb08f; border: 1px solid #333;
+  }
+</style>

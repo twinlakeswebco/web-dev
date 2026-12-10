@@ -1,0 +1,10 @@
+---
+import { packageArt } from '@/lib/iso';
+interface Props { id: string }
+const art = packageArt(Astro.props.id);
+---
+<svg class="package-art" viewBox={art.viewBox} aria-hidden="true" focusable="false" set:html={art.body}></svg>
+
+<style>
+  .package-art { width: 100%; height: auto; aspect-ratio: 16 / 10; overflow: visible; }
+</style>

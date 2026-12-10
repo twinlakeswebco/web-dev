@@ -1,0 +1,61 @@
+---
+import { LINKS, SITE, SERVICE_AREA } from '@/data/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer theme-stage">
+  <div class="wrap-wide grid">
+    <div class="brand-col">
+      <svg class="wordmark" role="img" aria-label="Twin Lakes Web Co."><use href="/assets/brand/wordmark-sprite.svg#wordmark" width="100%" height="100%"></use></svg>
+      <p class="tag">Websites built here. Built to work everywhere.</p>
+      <p class="muted small">Website design and development in Grayson County, Kentucky, serving the communities around Rough River Lake and Nolin Lake.</p>
+    </div>
+    <nav aria-labelledby="f-site">
+      <h2 id="f-site" class="eyebrow">Site</h2>
+      <ul>
+        <li><a href={LINKS.services}>Services</a></li>
+        <li><a href={LINKS.work}>Work</a></li>
+        <li><a href={LINKS.about}>About</a></li>
+        <li><a href={LINKS.blog}>Blog</a></li>
+        <li><a href={LINKS.merch}>Merch</a></li>
+        <li><a href={LINKS.contact}>Contact</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2 class="eyebrow">Contact</h2>
+      <ul>
+        <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        <li><a href={LINKS.contact}>Request a Quote</a></li>
+        <li><a href={LINKS.consult}>Book a Consultation</a></li>
+        <li><a href={LINKS.facebook}>Facebook</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="eyebrow">Service area</h2>
+      <p class="muted small">{SERVICE_AREA}</p>
+      <p class="coords" aria-hidden="true">37.48° N / 86.29° W</p>
+    </div>
+  </div>
+  <div class="wrap-wide legal">
+    <p>© {year} {SITE.legalName}. All rights reserved.</p>
+    <p class="preview-note">Development preview. Not the live website.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--surface); color: var(--ink); padding-block: var(--space-3xl) var(--space-l); }
+  .grid { display: grid; gap: var(--space-xl); grid-template-columns: 1fr; }
+  @media (min-width: 48rem) { .grid { grid-template-columns: 1.6fr 1fr 1fr 1.2fr; } }
+  .wordmark { width: 220px; height: auto; color: var(--ink); aspect-ratio: 2012 / 450; }
+  .tag { font-family: var(--font-display); font-weight: 700; font-size: var(--step-1); margin-top: var(--space-m); letter-spacing: -0.01em; }
+  .small { font-size: var(--step--1); margin-top: var(--space-2xs); max-width: 38ch; }
+  ul { list-style: none; margin-top: var(--space-s); display: grid; gap: 0.55rem; }
+  a { color: var(--ink); text-decoration: none; font-size: var(--step--1); }
+  a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+  .coords { font-family: var(--font-mono); font-size: var(--step--2); color: var(--stone-400); margin-top: var(--space-m); letter-spacing: 0.06em; }
+  .legal {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-s);
+    margin-top: var(--space-2xl); padding-top: var(--space-m); border-top: 1px solid var(--line);
+    font-size: var(--step--2); color: var(--ink-muted);
+  }
+  .preview-note { font-family: var(--font-mono); letter-spacing: 0.04em; }
+</style>

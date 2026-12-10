@@ -1,0 +1,94 @@
+---
+/**
+ * Reusable case study template (Phase 3 preview of the Phase 5 portfolio system).
+ * Sections render only when the entry has verified content for them, so no case study has to
+ * pad itself with invented outcomes. URL shape matches production: /work/<slug>/.
+ */
+import { getCollection, getEntries, type CollectionEntry } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import { LINKS } from '@/data/site';
+
+export async function getStaticPaths() {
+  const all = await getCollection('projects', (p) => p.data.status === 'launched' && !!p.data.screenshots);
+  return all.map((p) => ({ params: { slug: p.id }, props: { entry: p } }));
+}
+interface Props { entry: CollectionEntry<'projects'> }
+const { entry } = Astro.props;
+const d = entry.data;
+const related = (await getEntries(d.related.map((id) => ({ collection: 'projects' as const, id })))).filter(Boolean);
+const blocks = [
+  { key: 'requirements', title: 'What the client needed', items: d.requirements },
+  { key: 'challenges', title: 'The design challenge', items: d.challenges },
+  { key: 'approach', title: 'Design approach', items: d.approach },
+  { key: 'architecture', title: 'How it is built', items: d.architecture },
+  { key: 'search', title: 'Search visibility', items: d.search },
+  { key: 'outcomes', title: 'Verified outcomes', items: d.outcomes },
+].filter((b) => b.items.length > 0);
+---
+<Base title={`${d.title} | Work | Twin Lakes Web Co.`} description={d.summary} canonical={d.productionCaseStudy ?? LINKS.work}>
+  <article class="case">
+    <header class="case-hero wrap-wide">
+      <p class="index"><a href="/#work">Work</a><i>/</i>{d.industry}</p>
+      <h1 class="display">{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+      <dl class="meta">
+        <div><dt>Client</dt><dd>{d.client}</dd></div>
+        {d.location && <div><dt>Location</dt><dd>{d.location}</dd></div>}
+        <div><dt>Status</dt><dd>{d.status === 'launched' ? 'Live' : 'In progress'}</dd></div>
+        {d.liveUrl && <div><dt>Website</dt><dd><a href={d.liveUrl} rel="noopener">{new URL(d.liveUrl).hostname}</a></dd></div>}
+      </dl>
+    </header>
+
+    {d.screenshots && (
+      <figure class="shots wrap-wide">
+        {d.screenshots.desktop && <img class="desk tick-frame" src={d.screenshots.desktop} alt={d.screenshots.alt} width="1440" height="900" fetchpriority="high" decoding="async" />}
+        {d.screenshots.mobile && <img class="mob" src={d.screenshots.mobile} alt={`${d.title} on a phone`} width="390" height="844" loading="lazy" decoding="async" />}
+        <figcaption class="index"><b>FIG.</b><i>/</i>Live site, captured December 2026</figcaption>
+      </figure>
+    )}
+
+    <div class="body wrap-wide">
+      {blocks.map((b, i) => (
+        <section class="block" aria-labelledby={`b-${b.key}`}>
+          <p class="index"><b>{String(i + 1).padStart(2, '0')}</b></p>
+          <h2 id={`b-${b.key}`} class="title">{b.title}</h2>
+          <ul>{b.items.map((t) => <li>{t}</li>)}</ul>
+        </section>
+      ))}
+    </div>
+
+    <footer class="case-foot wrap-wide">
+      <div class="btn-row">
+        {d.liveUrl && <a class="btn btn-primary" href={d.liveUrl} rel="noopener">Visit {d.title}</a>}
+        <a class="btn" href={LINKS.contact}>Start a Project</a>
+      </div>
+      {related.length > 0 && (
+        <nav aria-labelledby="rel-h" class="related">
+          <h2 id="rel-h" class="eyebrow">Related projects</h2>
+          <ul>{related.map((r) => <li><a href={`/work/${r!.id}/`}>{r!.data.title}</a><span class="muted"> {r!.data.industry}</span></li>)}</ul>
+        </nav>
+      )}
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .case { padding-bottom: var(--space-3xl); }
+  .case-hero { padding-block: var(--space-2xl) var(--space-xl); display: grid; gap: var(--space-m); }
+  .case-hero .display { font-size: clamp(2.6rem, 1.6rem + 4vw, 5.6rem); max-width: 14ch; }
+  .index a { color: inherit; }
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); border-top: 1px solid var(--ink); margin-top: var(--space-m); }
+  .meta div { padding: var(--space-s) var(--space-s) 0 0; }
+  .meta dt { font-size: var(--step--2); text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--secondary-ink); font-weight: 600; }
+  .meta dd { margin: 0.3rem 0 0; font-weight: 600; }
+  .shots { display: grid; grid-template-columns: 1fr; gap: var(--space-m); margin-block: var(--space-l) var(--space-2xl); align-items: end; }
+  @media (min-width: 56rem) { .shots { grid-template-columns: 1fr 22%; } }
+  .shots img { border: 1px solid var(--line-strong); width: 100%; }
+  .shots .mob { border-radius: 14px; max-width: 18rem; }
+  .shots figcaption { grid-column: 1 / -1; }
+  .body { display: grid; gap: var(--space-xl); grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+  .block { border-top: 1px solid var(--line); padding-top: var(--space-m); display: grid; gap: var(--space-xs); align-content: start; }
+  .block ul { padding-left: 1.1rem; display: grid; gap: var(--space-2xs); color: var(--ink-muted); }
+  .case-foot { margin-top: var(--space-2xl); display: grid; gap: var(--space-xl); }
+  .related ul { list-style: none; margin-top: var(--space-s); display: grid; gap: var(--space-2xs); }
+</style>

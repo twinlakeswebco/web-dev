@@ -1,0 +1,309 @@
+---
+/**
+ * The signature story: chapters 01 to 05 of the homepage, in semantic HTML, beside a sticky
+ * stage. Every word a visitor needs is in the chapters; the stage is decorative
+ * (aria-hidden) and works in three modes, set by src/scripts/scene/story.ts:
+ *   static  no WebGL, weak device, or no JavaScript: posters per chapter, SVG landscape
+ *   still   prefers-reduced-motion: same as static, without transitions
+ *   live    three.js scene rendered over the posters
+ */
+import { getEntry } from 'astro:content';
+import { LAKES, LEITCHFIELD, VIEW, smoothPath, traces } from '@/lib/landscape';
+import { LINKS } from '@/data/site';
+
+interface Props { headingLevel?: 'h1' | 'h2' }
+const { headingLevel = 'h1' } = Astro.props;
+const Heading = headingLevel;
+
+const featured = await getEntry('projects', 'next-gen-window-cleaning');
+if (!featured) throw new Error('featured project missing');
+const f = featured.data;
+const routes = traces();
+const [lx, ly] = LEITCHFIELD;
+
+const layers = [
+  { n: '01', name: 'Design', body: 'The part you see first. Layout, type, color, and photography arranged around what your customers came to do, built from your brand rather than a template.' },
+  { n: '02', name: 'Development', body: 'The structure underneath. Hand-written, standards-based code that loads quickly on one bar of signal, works with a keyboard and a screen reader, and stays easy to change.' },
+  { n: '03', name: 'Search visibility', body: 'How people find you. Clear page titles, service and location pages worth reading, structured data, and Google Search Console set up whenever search is in scope.' },
+  { n: '04', name: 'Infrastructure', body: 'What holds it up. Your domain, fast hosting on Cloudflare, working forms, analytics you can read, and a plan for who keeps it all running.' },
+];
+---
+<section class="story theme-stage" data-story aria-labelledby="story-title">
+  <div class="story-grid wrap-wide">
+
+    <!-- 01 / Arrival -->
+    <header class="chapter chapter-hero" data-chapter="1" data-current>
+      <p class="eyebrow hero-eyebrow">Independent digital studio · Kentucky</p>
+      <Heading id="story-title" class="display hero-title">
+        <span>Websites built here.</span>
+        <span class="line-2">Built to work everywhere.</span>
+      </Heading>
+      <p class="lede">I'm Casey Keown. Twin Lakes Web Co. is my design and development studio in Grayson County, building fast, careful websites for businesses around Rough River Lake, Nolin Lake, and well beyond them.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href={LINKS.contact}>Start a Project <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#work">Explore My Work</a>
+      </div>
+      <p class="index hero-index" aria-hidden="true"><b>01</b><i>/</i>Arrival</p>
+    </header>
+
+    <!-- The stage -->
+    <div class="stage" data-stage data-chapter="1" data-mode="static" aria-hidden="true">
+      <div class="stage-frame">
+        <img class="topo" src="/assets/generated/topo.svg" alt="" width="1000" height="700" loading="lazy" decoding="async" />
+        <svg class="land" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} preserveAspectRatio="xMidYMid slice" focusable="false">
+          <g class="grid-lines">
+            {Array.from({ length: 21 }, (_, i) => <line x1={i * 50} y1="0" x2={i * 50} y2={VIEW.h} />)}
+            {Array.from({ length: 15 }, (_, i) => <line x1="0" y1={i * 50} x2={VIEW.w} y2={i * 50} />)}
+          </g>
+          <g class="traces">
+            {routes.map((r) => <path d={r.d} pathLength="1" />)}
+          </g>
+          {LAKES.map((lake) => (
+            <g class={`lake lake-${lake.id}`}>
+              <path class="lake-main" d={smoothPath(lake.main)} pathLength="1" />
+              {lake.arms.map((arm) => <path class="lake-arm" d={smoothPath(arm)} pathLength="1" />)}
+              <text x={lake.label[0]} y={lake.label[1]} class="lake-label">{lake.name.toUpperCase()}</text>
+            </g>
+          ))}
+          <g class="marker">
+            <circle cx={lx} cy={ly} r="5" />
+            <circle cx={lx} cy={ly} r="14" class="ring" />
+            <text x={lx + 22} y={ly - 8}>LEITCHFIELD, KY</text>
+            <text x={lx + 22} y={ly + 10} class="coord">37.48° N / 86.29° W</text>
+          </g>
+        </svg>
+
+        <picture class="poster poster-1">
+          <source type="image/webp" srcset="/assets/story/poster-1-720.webp 720w, /assets/story/poster-1-1200.webp 1200w" sizes="(min-width: 56rem) 58vw, 100vw" />
+          <img src="/assets/story/poster-1-720.webp" alt="" width="1200" height="1256" fetchpriority="high" decoding="async" />
+        </picture>
+        <picture class="poster poster-3">
+          <source type="image/webp" srcset="/assets/story/poster-3-720.webp 720w, /assets/story/poster-3-1200.webp 1200w" sizes="(min-width: 56rem) 58vw, 100vw" />
+          <img src="/assets/story/poster-3-720.webp" alt="" width="1200" height="1256" loading="lazy" decoding="async" />
+        </picture>
+        <picture class="poster poster-5">
+          <source type="image/webp" srcset="/assets/story/poster-5-720.webp 720w, /assets/story/poster-5-1200.webp 1200w" sizes="(min-width: 56rem) 58vw, 100vw" />
+          <img src="/assets/story/poster-5-720.webp" alt="" width="1200" height="1256" loading="lazy" decoding="async" />
+        </picture>
+
+        <canvas class="canvas" data-stage-canvas></canvas>
+
+        <div class="fig">
+          <span class="fig-n">FIG.</span>
+          <span class="fig-c c1">01 / TLWC monogram, extruded from the vector master</span>
+          <span class="fig-c c2">02 / Grayson County, schematic</span>
+          <span class="fig-c c3">03 / Exploded view, four layers</span>
+          <span class="fig-c c4">04 / Assembly</span>
+          <span class="fig-c c5">05 / {f.title}, desktop and mobile</span>
+        </div>
+        <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+      </div>
+    </div>
+
+    <!-- 02 / Roots -->
+    <section class="chapter chapter-roots" data-chapter="2" id="roots" aria-labelledby="roots-h">
+      <p class="index"><b>02</b><i>/</i>Local roots</p>
+      <h2 id="roots-h" class="headline">Between two lakes, with the whole web in reach.</h2>
+      <div class="prose">
+        <p>Twin Lakes Web Co. is named for Rough River Lake and Nolin Lake, the two reservoirs that frame Grayson County. This is where I live, raise my family, and do the work.</p>
+        <p>Being local means I understand seasonal businesses, rural connections, and the way word travels here. It does not limit who I build for. The same standards serve a contractor in Leitchfield and a window cleaner in southern Indiana.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Based in</dt><dd>Grayson County, KY</dd></div>
+        <div><dt>Owned by</dt><dd>Casey Keown, independently</dd></div>
+        <div><dt>Serving</dt><dd>Kentucky and anywhere online</dd></div>
+      </dl>
+    </section>
+
+    <!-- 03 / Craftsmanship -->
+    <section class="chapter chapter-craft" data-chapter="3" id="craft" aria-labelledby="craft-h">
+      <p class="index"><b>03</b><i>/</i>The craftsmanship</p>
+      <h2 id="craft-h" class="headline">Four layers in every site I build.</h2>
+      <p class="lede">A good website looks simple because the layers under it were built carefully. Here is what you are paying for, one layer at a time.</p>
+      <ol class="layers">
+        {layers.map((l) => (
+          <li class="layer" data-step={l.n}>
+            <p class="layer-n" aria-hidden="true">{l.n}</p>
+            <h3 class="title">{l.name}</h3>
+            <p>{l.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 04 / Transformation -->
+    <section class="chapter chapter-transform" data-chapter="4" aria-labelledby="transform-h">
+      <p class="index"><b>04</b><i>/</i>Assembled</p>
+      <h2 id="transform-h" class="headline">Put together, it is simply a website that works.</h2>
+      <p class="lede">On a laptop at the office and on a phone in a truck, the same site, the same speed, the same clear way to reach you.</p>
+    </section>
+
+    <!-- 05 / Proof -->
+    <section class="chapter chapter-proof" data-chapter="5" id="work" aria-labelledby="proof-h">
+      <p class="index"><b>05</b><i>/</i>Selected work</p>
+      <p class="eyebrow">Featured project · {f.location}</p>
+      <h2 id="proof-h" class="headline">{f.title}</h2>
+      <p class="lede">{f.summary}</p>
+      <ul class="proof-points">
+        {f.approach.slice(0, 2).map((a) => <li>{a}</li>)}
+      </ul>
+      <div class="btn-row">
+        <a class="btn btn-primary" href={`/work/${featured.id}/`}>Read the case study <span class="arrow" aria-hidden="true">→</span></a>
+        {f.liveUrl && <a class="btn btn-ghost" href={f.liveUrl} rel="noopener">Visit the live site</a>}
+      </div>
+      <figure class="proof-shots">
+        <img src={f.screenshots?.desktop} alt={f.screenshots?.alt} width="1440" height="900" loading="lazy" decoding="async" />
+        <img class="m" src={f.screenshots?.mobile} alt={`${f.title} on a phone`} width="390" height="844" loading="lazy" decoding="async" />
+      </figure>
+    </section>
+  </div>
+</section>
+
+<script>
+  import { initStory } from '@/scripts/scene/story';
+  const root = document.querySelector<HTMLElement>('[data-story]');
+  if (root) initStory(root);
+</script>
+
+<style>
+  .story { background: var(--surface); color: var(--ink); position: relative; }
+  :global(html.js) .stage { --story-t: 0; }
+  .stage { --story-t: 1.5; }
+
+  .story-grid { display: grid; grid-template-columns: 1fr; position: relative; }
+
+  /* ---------- Chapters ---------- */
+  .chapter { position: relative; z-index: 1; padding-block: var(--space-2xl); }
+  .chapter .index { margin-bottom: var(--space-m); }
+  .chapter .headline { max-width: 15ch; }
+  .chapter .lede, .prose { margin-top: var(--space-m); }
+  .prose { display: grid; gap: var(--space-s); color: var(--ink-muted); max-width: 52ch; }
+
+  .chapter-hero { padding-block: var(--space-2xl) var(--space-xl); display: flex; flex-direction: column; justify-content: center; }
+  .hero-title { margin-top: var(--space-m); font-size: clamp(2.6rem, 1.6rem + 3.6vw, 5.4rem); font-stretch: 104%; }
+  .hero-title span { display: block; }
+  .hero-title .line-2 { color: var(--brand-orange); }
+  .chapter-hero .lede { color: var(--stone-300); }
+  .chapter-hero .btn-row { margin-top: var(--space-l); }
+  .hero-index { margin-top: var(--space-xl); }
+  .btn-ghost { --btn-line: var(--line-strong); }
+
+  .facts { margin-top: var(--space-l); display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); border-top: 1px solid var(--line); }
+  .facts div { padding: var(--space-s) var(--space-s) 0 0; }
+  .facts dt { font-size: var(--step--2); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--secondary-ink); font-weight: 600; }
+  .facts dd { margin: 0.35rem 0 0; font-weight: 600; }
+
+  .layers { list-style: none; margin-top: var(--space-xl); display: grid; }
+  .layer {
+    padding: var(--space-l) 0; border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: 3.5rem 1fr; column-gap: var(--space-s);
+    transition: opacity var(--dur-3) var(--ease-out);
+  }
+  .layer > :not(.layer-n) { grid-column: 2; }
+  .layer-n { grid-row: span 2; font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent-ink); padding-top: 0.4rem; }
+  .layer p:not(.layer-n) { color: var(--ink-muted); margin-top: var(--space-2xs); max-width: 46ch; }
+
+  .proof-points { margin-top: var(--space-m); list-style: none; display: grid; gap: var(--space-2xs); color: var(--ink-muted); max-width: 48ch; }
+  .proof-points li { padding-left: 1.4rem; position: relative; }
+  .proof-points li::before { content: '/'; position: absolute; left: 0; color: var(--brand-orange); font-weight: 700; }
+  .chapter-proof .btn-row { margin-top: var(--space-l); }
+  .proof-shots { margin: var(--space-xl) 0 0; display: grid; grid-template-columns: 1fr 26%; gap: var(--space-s); align-items: end; }
+  .proof-shots img { border: 1px solid var(--line-strong); border-radius: var(--radius-2); }
+  .proof-shots .m { border-radius: 10px; }
+
+  /* ---------- Stage ---------- */
+  .stage {
+    position: sticky; top: var(--header-h); z-index: 2;
+    height: min(56svh, 520px);
+    margin-inline: calc(-1 * var(--gutter));
+    background: radial-gradient(120% 90% at 60% 40%, #1f1e1c 0%, var(--charcoal-950) 70%);
+  }
+  .stage-frame { position: absolute; inset: 0; overflow: hidden; }
+  .canvas, .poster, .poster img, .topo, .land { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .poster img { object-fit: contain; }
+  .canvas { opacity: 0; transition: opacity 600ms var(--ease-out); }
+  .stage[data-mode='live'] .canvas { opacity: 1; }
+  .stage[data-mode='live'] .poster { opacity: 0; transition-delay: 300ms; }
+  .poster { transition: opacity var(--dur-4) var(--ease-out); opacity: 0; }
+  .stage:not([data-mode='live'])[data-chapter='1'] .poster-1,
+  .stage:not([data-mode='live'])[data-chapter='2'] .poster-1,
+  .stage:not([data-mode='live'])[data-chapter='3'] .poster-3,
+  .stage:not([data-mode='live'])[data-chapter='4'] .poster-5,
+  .stage:not([data-mode='live'])[data-chapter='5'] .poster-5 { opacity: 1; }
+  :global(html:not(.js)) .poster-1 { opacity: 1; }
+
+  /* Landscape layer, driven by --story-t (no JavaScript animation) */
+  .topo {
+    object-fit: cover; opacity: calc(0.16 + 0.5 * clamp(0, (var(--story-t) - 1) * 2.5, 1) * (1 - 0.75 * clamp(0, (var(--story-t) - 1.8) * 3, 1)));
+    filter: invert(0);
+  }
+  .land { overflow: visible; }
+  .land :is(path, line, circle) { fill: none; }
+  .land line { vector-effect: non-scaling-stroke; }
+  .grid-lines line { stroke: #f47a3c; stroke-width: 0.6; opacity: calc(0.28 * clamp(0, (var(--story-t) - 1.55) * 3, 1) * (1 - clamp(0, (var(--story-t) - 3.1) * 2, 1))); }
+  .traces path {
+    stroke: var(--brand-orange); stroke-width: 1.4; stroke-dasharray: 1 1;
+    stroke-dashoffset: calc(1 - clamp(0, (var(--story-t) - 1.55) * 2.6, 1));
+    opacity: calc(0.85 * (1 - clamp(0, (var(--story-t) - 2.3) * 3, 1)));
+  }
+  .lake path { stroke: #9fb08f; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - clamp(0, (var(--story-t) - 0.95) * 2.2, 1)); }
+  .lake { opacity: calc(1 - 0.85 * clamp(0, (var(--story-t) - 1.95) * 4, 1)); }
+  .lake-main { stroke-width: 9; }
+  .lake-arm { stroke-width: 4.5; }
+  .land text { font: 600 11px/1 var(--font-mono); letter-spacing: 0.12em; fill: #a09b92; }
+  .lake-label { opacity: clamp(0, (var(--story-t) - 1.25) * 3, 1); }
+  .marker { opacity: calc(clamp(0, (var(--story-t) - 1.2) * 3, 1) * (1 - clamp(0, (var(--story-t) - 2.3) * 3, 1))); }
+  .marker circle { fill: var(--brand-orange); }
+  .marker .ring { fill: none; stroke: var(--brand-orange); stroke-width: 1; }
+  .marker .coord { fill: #7d786f; font-size: 10px; }
+
+  /* Figure caption and drawing ticks */
+  .fig {
+    position: absolute; left: var(--gutter); bottom: var(--space-s); display: flex; gap: 0.75em;
+    font: 500 var(--step--2)/1.3 var(--font-mono); letter-spacing: 0.06em; color: var(--stone-400); text-transform: uppercase;
+  }
+  .fig-n { color: var(--brand-orange); }
+  .fig-c { display: none; }
+  .stage[data-chapter='1'] .c1, .stage[data-chapter='2'] .c2, .stage[data-chapter='3'] .c3,
+  .stage[data-chapter='4'] .c4, .stage[data-chapter='5'] .c5 { display: inline; }
+  .tick { position: absolute; width: 12px; height: 12px; border: 0 solid #4a4843; }
+  .tl { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
+  .tr { top: 12px; right: 12px; border-width: 1px 1px 0 0; }
+  .bl { bottom: 12px; left: 12px; border-width: 0 0 1px 1px; }
+  .br { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }
+
+  /* Mobile: hero, then the stage pinned under the header, chapters scrolling beneath it */
+  @media (max-width: 55.99rem) {
+    .chapter:not(.chapter-hero) { min-height: 88svh; padding-top: var(--space-xl); }
+    .chapter-craft { min-height: auto; }
+    .layer { min-height: 46svh; }
+    .chapter-hero { min-height: calc(100svh - var(--header-h) - 3rem); }
+    .stage .fig { font-size: 0.62rem; }
+    .proof-shots { display: none; }
+  }
+
+  /* Desktop: copy on the left, the stage pinned on the right for the whole story */
+  @media (min-width: 56rem) {
+    .story-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-xl); }
+    .chapter { grid-column: 1; }
+    .stage {
+      grid-column: 2; grid-row: 1 / span 5; align-self: start;
+      height: calc(100svh - var(--header-h)); margin-inline: 0 calc(-1 * var(--gutter));
+    }
+    .chapter-hero { min-height: calc(100svh - var(--header-h)); padding-block: var(--space-xl); }
+    .chapter-roots { min-height: 110svh; padding-top: 30svh; }
+    .chapter-craft { padding-top: 22svh; }
+    .layer { min-height: 48svh; align-content: start; }
+    .chapter-transform { min-height: 110svh; padding-top: 40svh; }
+    .chapter-proof { min-height: 130svh; padding-top: 30svh; padding-bottom: 20svh; }
+    .proof-shots { display: none; }
+    :global(html:not(.js)) .proof-shots { display: grid; }
+    .stage[data-mode='static'] ~ .chapter-proof .proof-shots { display: none; }
+  }
+
+  /* Active-state emphasis for the craftsmanship steps (JavaScript only). Text keeps full
+     contrast; the current step is marked by its rule and number, not by dimming the others. */
+  .layer { border-top-width: 1px; transition: border-color var(--dur-3) var(--ease-out); }
+  .layer[data-current] { border-top-color: var(--brand-orange); }
+  .layer[data-current] .layer-n { color: var(--brand-orange); }
+</style>

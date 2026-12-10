@@ -1,0 +1,142 @@
+---
+/**
+ * Phase 1 deliverable: the design system, rendered. Every token on this page is read from
+ * src/styles/tokens.css, so this page is the visual test for the tokens.
+ */
+import Base from '@/layouts/Base.astro';
+import PackageArt from '@/components/PackageArt.astro';
+
+const brand = [
+  ['--brand-orange', '#F47A3C', 'Twin Lakes Orange', 'Actions, highlights. Charcoal text on it: 5.7:1. White on it fails (2.7:1).'],
+  ['--brand-orange-dark', '#D6602A', 'Deep Orange', 'Hover and pressed states.'],
+  ['--brand-charcoal', '#242424', 'Charcoal', 'Text on cream; footer, stage, and hero surfaces.'],
+  ['--brand-cream', '#F6F1E8', 'Warm Cream', 'Primary page background.'],
+  ['--brand-cream-soft', '#FBF8F3', 'Soft Cream', 'Raised surfaces.'],
+  ['--brand-green', '#64745A', 'Lake Country Green', 'Secondary accents and place details. 4.5:1 on cream: large text only.'],
+  ['--brand-gray', '#D9D6D0', 'Shoreline Gray', 'Rules and borders.'],
+  ['--color-white', '#FFFFFF', 'White', 'Functional contrast only.'],
+];
+const derived = [
+  ['--orange-ink', '#A8471C', 'Orange text on cream, 4.9:1 to 5.5:1'],
+  ['--green-ink', '#4F5C47', 'Green text on cream, 6.3:1'],
+  ['--green-light', '#9FB08F', 'Green text on charcoal, 7.4:1'],
+  ['--stone-300', '#B8B3AA', 'Body text on charcoal, 8.2:1'],
+  ['--stone-400', '#A09B92', 'Muted text on charcoal, 6.2:1'],
+  ['--charcoal-950', '#141413', 'Stage surface behind the 3D sculpture'],
+];
+const scale = ['--step-6', '--step-5', '--step-4', '--step-3', '--step-2', '--step-1', '--step-0', '--step--1', '--step--2'];
+const spaces = ['--space-3xs', '--space-2xs', '--space-xs', '--space-s', '--space-m', '--space-l', '--space-xl', '--space-2xl'];
+const motion = [
+  ['--ease-out', 'Entrances, hovers, crossfades'],
+  ['--ease-in-out', 'Camera moves'],
+  ['--ease-mech', 'Layer separation: precise, machined, no overshoot'],
+];
+---
+<Base title="Design system | Twin Lakes Web Co. 2.0" description="Rendered design foundations for Twin Lakes Web Co. 2.0.">
+  <div class="wrap-wide page">
+    <header class="intro">
+      <p class="index"><b>DS</b><i>/</i>Design foundations</p>
+      <h1 class="display">Built at the lakes. Engineered for the web.</h1>
+      <p class="lede">The tokens, type, components, and motion rules for Twin Lakes Web Co. 2.0. Toggle the appearance in the header to check both modes.</p>
+    </header>
+
+    <section aria-labelledby="c-h">
+      <h2 id="c-h" class="title">Color / brand</h2>
+      <ul class="swatches">
+        {brand.map(([v, hex, name, use]) => (
+          <li><span class="chip" style={`background:var(${v})`}></span><b>{name}</b><code>{hex} · {v}</code><span class="muted">{use}</span></li>
+        ))}
+      </ul>
+      <h2 class="title sub">Color / derived for accessible text</h2>
+      <ul class="swatches">
+        {derived.map(([v, hex, use]) => (
+          <li><span class="chip" style={`background:var(${v})`}></span><code>{hex} · {v}</code><span class="muted">{use}</span></li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="t-h">
+      <h2 id="t-h" class="title">Type / Archivo (display, width axis) and Inter (text)</h2>
+      <ol class="type">
+        {scale.map((s) => (
+          <li><code>{s}</code><span style={`font-size:var(${s});font-family:${s.includes('-0') || s.includes('--1') || s.includes('--2') ? 'var(--font-body)' : 'var(--font-display)'};font-weight:${s.includes('-0') || s.includes('--1') || s.includes('--2') ? 400 : 780};letter-spacing:${s.includes('-0') || s.includes('--1') || s.includes('--2') ? '0' : '-0.025em'};line-height:1.1`}>Websites built here.</span></li>
+        ))}
+      </ol>
+      <div class="labels">
+        <p class="eyebrow">Eyebrow · Independent digital studio · Kentucky</p>
+        <p class="index"><b>03</b><i>/</i>Index mark, from the wordmark slash</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="comp-h">
+      <h2 id="comp-h" class="title">Components</h2>
+      <div class="demo-row">
+        <a class="btn btn-primary" href="#comp-h">Start a Project <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn" href="#comp-h">Explore My Work</a>
+        <a class="text-link" href="#comp-h">Text link</a>
+      </div>
+      <div class="demo-row stage-demo theme-stage">
+        <a class="btn btn-primary" href="#comp-h">Start a Project</a>
+        <a class="btn" href="#comp-h">On charcoal</a>
+        <span class="index"><b>FIG.</b><i>/</i>Drawing caption</span>
+      </div>
+      <div class="tick-frame frame-demo"><p class="muted">Tick frame: architectural corner marks for figures, screenshots, and portraits. Radius stays at zero; only buttons (6px) and device glass are rounded.</p></div>
+    </section>
+
+    <section aria-labelledby="sp-h">
+      <h2 id="sp-h" class="title">Space</h2>
+      <ul class="spaces">
+        {spaces.map((s) => <li><span class="bar" style={`width:var(${s})`}></span><code>{s}</code></li>)}
+      </ul>
+    </section>
+
+    <section aria-labelledby="m-h">
+      <h2 id="m-h" class="title">Motion</h2>
+      <ul class="motion">
+        {motion.map(([v, use]) => <li><span class="track"><span class="dot" style={`animation-timing-function:var(${v})`}></span></span><code>{v}</code><span class="muted">{use}</span></li>)}
+      </ul>
+      <p class="muted note">Durations: 120, 220, 420, 720 ms. The 3D story is scroll-linked, never time-driven, so it moves only when the visitor scrolls. With reduced motion, every transition is removed and the story shows still images.</p>
+    </section>
+
+    <section aria-labelledby="il-h">
+      <h2 id="il-h" class="title">Package illustrations</h2>
+      <ul class="arts">
+        {['dock', 'boat-ramp', 'nolin', 'rough-river', 'custom'].map((id) => <li><PackageArt id={id} /><code>{id}</code></li>)}
+      </ul>
+    </section>
+
+    <section aria-labelledby="bp-h">
+      <h2 id="bp-h" class="title">Breakpoints</h2>
+      <p class="muted">40rem large phones · 56rem tablets, story becomes two columns · 72rem laptops · 90rem wide. Layout uses fluid type and space between them, so breakpoints only change structure.</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .page { padding-block: var(--space-2xl) var(--space-3xl); display: grid; gap: var(--space-3xl); }
+  .intro { display: grid; gap: var(--space-m); max-width: 60rem; }
+  .intro .display { font-size: clamp(2.4rem, 1.4rem + 4vw, 5.4rem); }
+  section { display: grid; gap: var(--space-l); border-top: 1px solid var(--ink); padding-top: var(--space-l); }
+  .sub { margin-top: var(--space-l); }
+  .swatches { list-style: none; display: grid; gap: var(--space-l); grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+  .swatches li { display: grid; gap: 0.3rem; font-size: var(--step--1); }
+  .chip { height: 5.5rem; border: 1px solid var(--line); }
+  code { font-family: var(--font-mono); font-size: var(--step--2); color: var(--ink-muted); }
+  .type { list-style: none; display: grid; gap: var(--space-s); }
+  .type li { display: grid; grid-template-columns: 7rem 1fr; align-items: baseline; gap: var(--space-m); border-bottom: 1px solid var(--line); padding-bottom: var(--space-s); }
+  .labels { display: flex; gap: var(--space-xl); flex-wrap: wrap; }
+  .demo-row { display: flex; gap: var(--space-s); align-items: center; flex-wrap: wrap; padding: var(--space-l); border: 1px solid var(--line); }
+  .stage-demo { background: var(--surface); color: var(--ink); }
+  .frame-demo { padding: var(--space-l); border: 1px dashed var(--line); max-width: 40rem; }
+  .spaces { list-style: none; display: grid; gap: var(--space-2xs); }
+  .spaces li { display: flex; gap: var(--space-s); align-items: center; }
+  .bar { height: 0.75rem; background: var(--brand-orange); display: block; }
+  .motion { list-style: none; display: grid; gap: var(--space-s); }
+  .motion li { display: grid; grid-template-columns: 12rem 9rem 1fr; gap: var(--space-m); align-items: center; }
+  .track { height: 2px; background: var(--line); position: relative; display: block; }
+  .dot { position: absolute; top: -5px; left: 0; width: 12px; height: 12px; background: var(--brand-orange); animation: slide 2.4s infinite alternate; }
+  @keyframes slide { to { left: calc(100% - 12px); } }
+  .note { max-width: 62ch; }
+  .arts { list-style: none; display: grid; gap: var(--space-l); grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
+  .arts li { background: var(--surface-raised); padding: var(--space-m); display: grid; gap: var(--space-xs); }
+</style>
