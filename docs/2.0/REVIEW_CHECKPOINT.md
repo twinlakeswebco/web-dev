@@ -32,4 +32,8 @@ Start a Project / Explore My Work; Starting at; all client screenshots local-onl
 
 No main changes, DNS changes, existing Worker/database modifications, live form submissions or production integration changes. Root asset filename collision is pre-existing in the Git tree and excluded from commits. Only v2, this documentation and AGENTS.md are intended change surfaces.
 
-Cloudflare deployment details will be recorded after verification. Review approval is not permission to migrate or release production.
+Isolated Cloudflare Pages review: https://twin-lakes-2-review.pages.dev
+
+Project `twin-lakes-2-review` in the owner's original Cloudflare account. Git source is `twinlakeswebco/web-dev`, branch `twin-lakes-2.0`; other branch previews are disabled. Root `v2`, command `npm ci && npm run build && npm run verify:public`, output `dist`. No custom domains, Workers or database bindings. Only the new project's deployment settings were created. Initial deployment of `a42bd93` succeeded. The subsequent lifecycle checkpoint fixes canvas recreation and adds four passing built-output scene regressions. Automatic builds track this development branch only.
+
+The review URL is public and noindex, not authenticated. Client screenshots and client-bearing posters are absent from its build. Local assets already present in the original Git history were not republished as new renders. The cloud build explicitly verifies asset exclusion before deployment. Review approval is not permission to migrate or release production.

@@ -18,9 +18,10 @@ SEO remains 69 because this preview intentionally blocks indexing. Preserve noin
 ## Functional and accessibility checks
 
 - Astro build independently passes. Astro checking exposed and fixed two inherited Three.js typing/API mismatches.
-- 20 Chromium/WebKit checks passed across the initial suite and a separate native reverse-scroll/geometry-bound regression, with WebKit WebGL test deliberately skipped: six routes at 320, 390, 768, 1024 and 1440px; one h1; noindex; loaded image errors; horizontal overflow; axe WCAG tags in light/dark; open mobile menu; keyboard skip link; appearance toggle; no JavaScript; reduced motion; live texture readiness, runtime preference switching and context-loss fallback.
+- 22 distinct Chromium/WebKit checks passed across the route/accessibility suite and targeted built-output scene regressions, with WebKit WebGL-specific tests deliberately skipped: six routes at 320, 390, 768, 1024 and 1440px; one h1; noindex; loaded image errors; horizontal overflow; axe WCAG tags in light/dark; open mobile menu; keyboard skip link; appearance toggle; no JavaScript; reduced motion; live texture readiness, runtime preference switching and context-loss fallback.
+- Four built-output Chromium scene regressions passed after the final lifecycle correction: texture readiness/runtime reduced motion/context loss; native reverse scroll; simulated persisted pagehide/pageshow restoration; failed texture fallback. Persisted lifecycle simulation is not a claim of physical-browser bfcache verification.
 - The separate native-scroll regression passed through chapters 5, 3 and 1, returned T to zero, and checked a bounded geometry count. This is not a heap leak proof.
-- Real defects corrected: light-on-light stage dropdown, tablet package overflow, case-study minimum column width, long domain overflow, infinite motion samples without pause, static mode after page lifecycle changes, invalid pinned timeline inputs, late texture callbacks and frame clock reset.
+- Real defects corrected: light-on-light stage dropdown, tablet package overflow, case-study minimum column width, long domain overflow, infinite motion samples without pause, static mode after page lifecycle changes (a built-output retest exposed a lost-context reuse bug; corrected by replacing the canvas before remount), invalid pinned timeline inputs, late texture callbacks and frame clock reset.
 - WebKit uses Option-Tab for link focus in the macOS keyboard-navigation convention.
 - Firefox download completed but process launch failed with “Could not find profile folder.” A second attempt with a different temporary directory also failed. Firefox remains unverified, not a pass. Edge and physical Safari/Chrome are untested.
 - Impeccable detector returned `[]` for the changed UI targets. Independent visual inspection retained the incumbent editorial system and verified more legible separation in chapter 3. Deterministic detector success is not visual or WCAG certification.
@@ -32,3 +33,7 @@ SEO remains 69 because this preview intentionally blocks indexing. Preserve noin
 ## Remaining manual release gates
 
 Screen reader (VoiceOver/NVDA), physical phones, browser Back cache behavior, Firefox/Edge, 200%/400% zoom, slow-network interaction during the whole animation, real GPU frame/memory traces and field INP remain unverified. The automated suite and frame counters do not replace these checks.
+
+## Deployed preview checks
+
+The isolated Pages deployment served homepage, design system, prototype and case study with HTTP 200 and X-Robots-Tag noindex/nofollow. robots.txt disallows all. A client screenshot URL and client-bearing device poster URL both returned 404, while the neutral review poster returned 200 image/webp. The public build guard passed.

@@ -9,5 +9,5 @@ for (const mode of ['off','force']) {
   const result = await lighthouse(`http://127.0.0.1:4322/?scene=${mode}`, { port:chrome.port, output:'json', logLevel:'error' });
   await writeFile(`test-results/lighthouse-${mode}.json`, result.report);
   console.log(mode,JSON.stringify({scores:Object.fromEntries(Object.entries(result.lhr.categories).map(([k,v])=>[k,v.score])),metrics:Object.fromEntries(['largest-contentful-paint','cumulative-layout-shift','total-blocking-time'].map(k=>[k,result.lhr.audits[k].numericValue]))}));
- } finally {await chrome.kill();}
+ } finally {await Promise.resolve(chrome.kill());}
 }

@@ -1,5 +1,7 @@
 # Twin Lakes Web Co. 2.0: Codex handoff
 
+> Continuation note, 2026-12-10: this document preserves Claude's original handoff. Current verified status, owner decisions, testing gaps and preview details are in [REVIEW_CHECKPOINT.md](REVIEW_CHECKPOINT.md). Start there after reading this historical baseline. Codex continuation checkpoints begin at `c40d514` and `a42bd93`.
+
 Single entry point for resuming the 2.0 design prototype. Written 2026-12-10 when Claude development stopped (owner's usage limit). Continue from this implementation; do not restart, swap frameworks, or redesign finished components without a documented technical reason.
 
 ## 1. Project information

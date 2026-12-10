@@ -14,7 +14,7 @@ const CHAPTERS = 5;
 
 export function initStory(root: HTMLElement) {
   const stage = root.querySelector<HTMLElement>('[data-stage]');
-  const canvas = root.querySelector<HTMLCanvasElement>('[data-stage-canvas]');
+  let canvas = root.querySelector<HTMLCanvasElement>('[data-stage-canvas]');
   const chapters = Array.from(root.querySelectorAll<HTMLElement>('[data-chapter]:not([data-stage])'));
   const steps = Array.from(root.querySelectorAll<HTMLElement>('[data-step]'));
   if (!stage || !canvas || chapters.length !== CHAPTERS) return;
@@ -109,6 +109,11 @@ export function initStory(root: HTMLElement) {
     try {
       const mod = await import('./monogram-scene');
       if (ticket !== generation) return;
+      // A disposed renderer deliberately loses its WebGL context. A fresh canvas
+      // avoids trying to construct the next renderer on that permanently lost context.
+      const freshCanvas = canvas!.cloneNode(false) as HTMLCanvasElement;
+      canvas!.replaceWith(freshCanvas);
+      canvas = freshCanvas;
       const mounted = await mod.mountMonogramScene(canvas, {
         svgUrl: '/assets/brand/twin-lakes-tlwc-monogram.svg',
         screens: {
@@ -117,7 +122,7 @@ export function initStory(root: HTMLElement) {
         },
         debug,
         onFirstFrame: () => { if (ticket === generation) stage.dataset.mode = 'live'; },
-        onFail: () => fail(),
+        onFail: () => { if (ticket === generation) fail(); },
       });
       if (ticket !== generation) { mounted.dispose(); return; }
       scene = mounted;

@@ -77,3 +77,19 @@ test('native scrolling reverses the story and keeps geometry bounded', async ({ 
  await expect.poll(async()=>page.evaluate(()=>(window as any).__tlDebug?.T)).toBeLessThan(0.02);
  expect(await page.evaluate(()=>(window as any).__tlDebug.memory.geometries)).toBeLessThan(120);
 });
+test('page-cache restoration recreates the scene', async ({ page, browserName }) => {
+ test.skip(browserName !== 'chromium');
+ await page.goto('/?scene=force&debug&t=2.92');
+ await expect(page.locator('[data-stage]')).toHaveAttribute('data-mode','live', {timeout:30000});
+ await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted:true})));
+ await expect(page.locator('[data-stage]')).toHaveAttribute('data-mode','static');
+ await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true})));
+ await expect(page.locator('[data-stage]')).toHaveAttribute('data-mode','live', {timeout:30000});
+});
+test('failed textures retain the static fallback', async ({ page, browserName }) => {
+ test.skip(browserName !== 'chromium');
+ await page.route('**/assets/brand/review-desktop.svg',r=>r.fulfill({status:404,body:'unavailable'}));
+ await page.goto('/?scene=force&debug&screens=withheld&t=4.7');
+ await expect(page.locator('[data-stage]')).toHaveAttribute('data-mode','static', {timeout:30000});
+ await expect(page.locator('.poster-5')).toBeVisible();
+});

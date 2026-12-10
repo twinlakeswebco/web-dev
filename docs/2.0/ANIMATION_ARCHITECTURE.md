@@ -8,7 +8,7 @@ The camera starts with the original hero choreography, then blends toward the ce
 
 Render scheduling: changes to progress, pointer, size, textures and active state request a frame. Frame time is measured between consecutive frames without resetting the clock on every scheduled continuation. DPR cap and shadow reduction are retained. GPU counters in debug mode include geometry/texture counts and texture readiness.
 
-Lifecycle: generation tickets prevent an async mount from taking over after a preference or page transition; pagehide disposes and restores posters; persisted pageshow restarts. Reduced-motion listeners work when preference is initially enabled and when it changes. Texture callbacks after disposal release newly loaded resources. ResizeObserver and renderer resources are released by scene disposal.
+Lifecycle: generation tickets prevent an async mount from taking over after a preference or page transition; pagehide disposes and restores posters; persisted pageshow restarts on a fresh canvas, because a deliberately lost WebGL context cannot be reused. Reduced-motion listeners work when preference is initially enabled and when it changes. Texture callbacks after disposal release newly loaded resources. ResizeObserver and renderer resources are released by scene disposal.
 
 Known limits: software-rendered test timing is not physical GPU evidence. Bounding boxes are conservative and may leave extra whitespace. Mobile posters preserve the existing portrait artwork ratio; exact live/poster pixel alignment at every aspect is not guaranteed. Artwork-load failures dispose renderer/material/environment resources before rethrowing. Profile repeated construction and teardown on real hardware before production.
 
