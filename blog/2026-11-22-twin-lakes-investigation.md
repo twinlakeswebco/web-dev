@@ -306,8 +306,6 @@ This hospital was built by this community. It still belongs to the people it ser
 
 ---
 
-[Buy the Patients Over Profits Twin Lakes Tee](https://merch.twinlakesweb.com/products/patients-over-profits-twin-lakes-tee)
-
 **To be continued....**
 
 ### Sources
