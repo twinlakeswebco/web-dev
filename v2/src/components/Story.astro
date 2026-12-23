@@ -173,6 +173,20 @@ const layers = [
 <style>
   .story { background: var(--surface); color: var(--ink); position: relative; }
   :global(html.js) .stage { --story-t: 0; }
+  /* On chapter 5 (featured work), make stage static to prevent obscuring mobile content */
+  .stage[data-chapter='5'] {
+    position: static;
+    top: auto;
+    height: auto;
+  }
+  /* Fallback: also make stage static when #work is the URL target, ensuring
+     the stage doesn't obscure content even before JS scroll handlers fire */
+  .story-grid:has(#work:target) .stage {
+    position: static;
+    top: auto;
+    height: auto;
+  }
+
   .stage { --story-t: 1.5; }
 
   .story-grid { display: grid; grid-template-columns: 1fr; position: relative; }
@@ -311,6 +325,7 @@ const layers = [
   .layer { border-top-width: 1px; transition: border-color var(--dur-3) var(--ease-out); }
   .layer[data-current] { border-top-color: var(--brand-orange); }
   .layer[data-current] .layer-n { color: var(--brand-orange); }
+
 </style>
 
 <style>

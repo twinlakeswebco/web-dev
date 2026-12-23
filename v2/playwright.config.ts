@@ -1,7 +1,20 @@
 import { defineConfig } from '@playwright/test';
+
 export default defineConfig({
   testDir: './tests', testMatch: '**/*.spec.ts', timeout: 45000,
-  use: { baseURL: process.env.TEST_URL || 'http://127.0.0.1:4321', trace: 'retain-on-failure' },
+  webServer: {
+    command: 'npm run preview',
+    port: 4321,
+    timeout: 120 * 1000,
+    reuseExistingServer: true,
+  },
+  use: { baseURL: 'http://localhost:4321', trace: 'off' },
   workers: 3, reporter: [['list'], ['json', { outputFile: 'test-results/results.json' }]],
-  projects: ['chromium', 'firefox', 'webkit'].map(browserName => ({ name: browserName, use: { browserName: browserName as 'chromium' | 'firefox' | 'webkit', ...(browserName === 'chromium' ? { launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } } : {}) } })),
+  projects: ['chromium', 'webkit', 'firefox'].map(browserName => {
+    const isFirefox = browserName === 'firefox';
+    return {
+      name: browserName,
+      use: { browserName: browserName as 'chromium' | 'webkit' | 'firefox', ...(isFirefox ? { headless: true, launchOptions: { executablePath: '/Applications/Firefox.app/Contents/MacOS/firefox' }, locale: 'en-US', viewport: { width: 1280, height: 720 }, ignoreHTTPSErrors: true, permissions: [], firefoxUserPrefs: { 'media.navigator.permission.disabled': true, 'permissions.default.microphone': 1, 'permissions.default.camera': 1 } } : {}), ...(browserName === 'chromium' ? { launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } } : {}) }
+    };
+  }),
 });
