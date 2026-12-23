@@ -173,19 +173,6 @@ const layers = [
 <style>
   .story { background: var(--surface); color: var(--ink); position: relative; }
   :global(html.js) .stage { --story-t: 0; }
-  /* On chapter 5 (featured work), make stage static to prevent obscuring mobile content */
-  .stage[data-chapter='5'] {
-    position: static;
-    top: auto;
-    height: auto;
-  }
-  /* Fallback: also make stage static when #work is the URL target, ensuring
-     the stage doesn't obscure content even before JS scroll handlers fire */
-  .story-grid:has(#work:target) .stage {
-    position: static;
-    top: auto;
-    height: auto;
-  }
 
   .stage { --story-t: 1.5; }
 
@@ -299,6 +286,15 @@ const layers = [
     .chapter-hero { min-height: calc(100svh - var(--header-h) - 3rem); }
     .stage .fig { font-size: 0.62rem; }
     .proof-shots { display: none; }
+  }
+
+
+  /* Mobile chapter 5: decorative stage becomes non-interactive so content is readable
+     and buttons are clickable when navigating to #work on mobile viewports */
+  @media (max-width: 55.99rem) {
+    .stage[data-chapter='5'] {
+      pointer-events: none;
+    }
   }
 
   /* Desktop: copy on the left, the stage pinned on the right for the whole story */
