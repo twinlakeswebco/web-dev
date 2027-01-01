@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://www.twinlakesweb.com/sitemap.xml
+Sitemap: https://www.twinlakesweb.com/es/sitemap.xml

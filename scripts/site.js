@@ -9,7 +9,7 @@
   const navLinks = document.querySelector("[data-nav-links]");
 
   if (navToggle && navLinks) {
-    const mobileViewport = window.matchMedia("(max-width: 62rem)");
+    const mobileViewport = window.matchMedia("(max-width: 72rem)");
     const setMenu = (open) => {
       open = open && mobileViewport.matches;
       navToggle.setAttribute("aria-expanded", String(open));

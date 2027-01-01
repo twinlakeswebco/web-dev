@@ -20,15 +20,16 @@ GOOGLE_TAG = """<!-- Google tag (gtag.js) -->
 
 SITE_URL = "https://www.twinlakesweb.com"
 SITE_NAME = "Twin Lakes Web Co."
+ORGANIZATION_ID = f"{SITE_URL}/#organization"  # same ID in es/scripts/brand.py: one company, two languages
 LEGAL_NAME = "Twin Lakes Web Co. LLC"
 SHORT_NAME = "Twin Lakes Web"
 TAGLINE = "Websites built here. Built to work everywhere."
-FOOTER_YEAR = "2026"
+FOOTER_YEAR = "2027"
 
 EMAIL = "casey@twinlakesweb.com"
 FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61590846744430"
 BOOKING_URL = "https://calendar.app.google/ZXUK3d3zYTUcgLhw5"
-STORE_URL = "https://store.twinlakesweb.com"
+STORE_URL = "https://merch.twinlakesweb.com"
 
 LOGO_WORDMARK = "/assets/twin-lakes-primary.svg"
 LOGO_MONOGRAM = "/assets/twin-lakes-tlwc-monogram.png"
@@ -71,7 +72,7 @@ ICON_LINKS = """  <link rel="icon" href="/assets/favicon.svg?v=20261017-waves" t
   <link rel="manifest" href="/assets/site.webmanifest?v=20261017-waves">"""
 
 
-def header_html(current: str = "") -> str:
+def header_html(current: str = "", path: str = "/") -> str:
     """Site header with the TWIN LAKES / WEB CO. wordmark and main navigation."""
     items = []
     for key, href, label in NAV_ITEMS:
@@ -79,6 +80,8 @@ def header_html(current: str = "") -> str:
         items.append(f'<li><a href="{href}"{aria}>{label}</a></li>')
     items.append('<li><a class="btn btn-primary" href="/contact/">Request a Quote</a></li>')
     links = "".join(items)
+    # Same page in the other language. The blog and 404 page have no Spanish twin.
+    other = f"/es{path}"
     return f'''<header class="site-header">
   <div class="wrap header-bar">
     <a class="brand-mark" href="/" aria-label="{SITE_NAME} home">
@@ -94,6 +97,7 @@ def header_html(current: str = "") -> str:
       </button>
       <ul class="nav-links" id="nav-links" data-open="false" data-nav-links>{links}</ul>
     </nav>
+    <a class="lang-toggle" href="{other}" lang="es" hreflang="es"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span>Español</span></a>
   </div>
 </header>'''
 
@@ -116,10 +120,11 @@ def footer_html() -> str:
       <h2>Site</h2>
       <ul class="footer-links">
         <li><a href="/services/">Services</a></li>
+        <li><a href="/services/bilingual-websites/">Bilingual websites</a></li>
         <li><a href="/work/">Work</a></li>
         <li><a href="/about/">About</a></li>
         <li><a href="/blog/">Blog</a></li>
-        <li><a href="{STORE_URL}">Store</a></li>
+        <li><a href="{STORE_URL}">Merch</a></li>
         <li><a href="/contact/">Contact</a></li>
       </ul>
     </div>
@@ -140,6 +145,7 @@ def footer_html() -> str:
   </div>
   <div class="wrap footer-bottom">
     <span>&copy; {FOOTER_YEAR} {LEGAL_NAME}. All rights reserved.</span>
+    <span><a href="/privacy/">Privacy</a></span>
     <span><a href="mailto:{EMAIL}">Contact</a></span>
   </div>
 </footer>'''
@@ -149,7 +155,9 @@ def organization_schema() -> dict:
     return {
         "@context": "https://schema.org",
         "@type": "ProfessionalService",
+        "@id": ORGANIZATION_ID,
         "name": SITE_NAME,
+        "alternateName": "Lagos Gemelos Web",
         "legalName": LEGAL_NAME,
         "url": f"{SITE_URL}/",
         "logo": f"{SITE_URL}{LOGO_MONOGRAM}",

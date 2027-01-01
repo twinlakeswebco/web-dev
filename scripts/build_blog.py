@@ -42,6 +42,7 @@ OG_IMAGE = brand.OG_IMAGE
 STATIC_URLS = [
     ("/", None),
     ("/services/", None),
+    ("/services/bilingual-websites/", None),
     ("/work/", None),
     ("/work/nalls-specialized-hauling/", None),
     ("/work/isr-with-daphne/", None),
@@ -51,6 +52,7 @@ STATIC_URLS = [
     ("/work/next-gen-window-cleaning/", None),
     ("/about/", None),
     ("/contact/", None),
+    ("/privacy/", None),
     ("/blog/", None),
 ]
 
@@ -308,7 +310,7 @@ def head_html(
   <link rel="alternate" type="application/rss+xml" title="{SITE_NAME} Blog" href="/blog/feed.xml">
 {brand.FONT_LINKS}
   <link rel="stylesheet" href="/css/normalize.css">
-  <link rel="stylesheet" href="/css/styles.css?v=20261017-logos">
+  <link rel="stylesheet" href="/css/styles.css?v=20270101-v3">
 </head>'''
 
 
@@ -548,7 +550,8 @@ def build() -> None:
   </main>
   {footer_html()}
   <script type="application/ld+json">{schema_json}</script>
-  <script src="/scripts/site.js?v=20261202" defer></script>
+  <script src="/scripts/site.js?v=20270101-v3" defer></script>
+  <script src="/scripts/analytics.js?v=20270101-v3" defer></script>
   {paid_script}{study_dialog}
 </body>
 </html>
@@ -634,7 +637,8 @@ def build() -> None:
   </main>
   {footer_html()}
   <script type="application/ld+json">{index_schema_json}</script>
-  <script src="/scripts/site.js?v=20261202" defer></script>
+  <script src="/scripts/site.js?v=20270101-v3" defer></script>
+  <script src="/scripts/analytics.js?v=20270101-v3" defer></script>
   <script src="/scripts/blog.js" defer></script>
 </body>
 </html>

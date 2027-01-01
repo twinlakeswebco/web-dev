@@ -162,6 +162,22 @@ strong { font-weight: 700; }
 }
 .nav-links a:not(.btn):hover,
 .nav-links a[aria-current="page"]:not(.btn) { background: var(--color-orange-soft); color: var(--color-orange-dark); }
+.lang-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.75rem;
+  padding: .45rem .85rem;
+  color: var(--color-charcoal);
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--color-gray);
+  border-radius: 999px;
+}
+.lang-toggle svg { width: 1.1rem; height: 1.1rem; }
+.lang-toggle:hover { color: var(--color-orange-dark); background: var(--color-orange-soft); border-color: var(--color-orange-dark); }
 .nav-toggle {
   width: 2.75rem;
   height: 2.75rem;
@@ -460,11 +476,17 @@ strong { font-weight: 700; }
   .footer-grid > :last-child { grid-column: 1/-1; }
   .article-layout { grid-template-columns: minmax(0,1fr); }
   .article-layout .blog-sidebar { position: static; }
+}
 
+/* The menu collapses earlier than the page grids so the language toggle fits. */
+@media (max-width: 72rem) {
   :root { --header-height: 4.5rem; }
   .brand-mark { flex-basis: 13rem; }
   .brand-logo { width: 13rem; }
   .nav-toggle { display: grid; }
+  .header-bar { gap: .75rem; }
+  .brand-mark { margin-right: auto; min-width: 0; }
+  .main-nav { order: 3; margin-left: 0; }
   .nav-links {
     position: fixed;
     inset: var(--header-height) 0 auto;
@@ -494,6 +516,8 @@ strong { font-weight: 700; }
 }
 
 @media (max-width: 38rem) {
+  .lang-toggle { padding-inline: .7rem; }
+  .lang-toggle svg { display: none; }
   .wrap { width: min(calc(100% - 2.5rem),var(--wrap)); }
   .hero-art { max-width: 18rem; }
   .hero h1 { font-size: clamp(2.15rem, 1.2rem + 4vw, 2.4rem); }
@@ -519,3 +543,16 @@ strong { font-weight: 700; }
   html { scroll-behavior: auto; }
   *,*::before,*::after { scroll-behavior: auto!important; transition-duration: .01ms!important; animation-duration: .01ms!important; animation-iteration-count: 1!important; }
 }
+
+/* Real client homepages in the portfolio */
+.project-thumb-img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; object-position: top; border-bottom: 1px solid var(--color-gray); }
+.case-shots { display: grid; grid-template-columns: minmax(0, 2.72fr) minmax(0, 1fr); gap: clamp(.75rem, 2vw, 1.5rem); align-items: start; max-width: 62rem; margin: 0 auto; }
+.case-shots-single { grid-template-columns: minmax(0, 1fr); max-width: 44rem; }
+.case-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--color-gray); border-radius: var(--radius-sm); }
+.case-shots figcaption { grid-column: 1 / -1; color: var(--color-muted); font-size: var(--step--1); }
+.project-thumb { min-height: 0; aspect-ratio: 8 / 5; }
+
+/* Forms remain disabled until the submission handler is present. */
+.intake-gate { display: contents; border: 0; padding: 0; margin: 0; min-width: 0; }
+.intake-fallback { padding: .85rem 1rem; border: 1px solid var(--color-gray); border-radius: var(--radius-sm); }
+.intake-fallback[hidden] { display: none; }

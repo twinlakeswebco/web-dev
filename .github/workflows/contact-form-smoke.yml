@@ -1,7 +1,10 @@
 name: Contact intake checks
 on:
+  push:
+    branches: [main]
+    paths: ["contact/**", "templates/pages/contact*", "scripts/contact-intake*", "scripts/quick-inquiry.js", "es/**", "backend/intake/**", ".github/workflows/contact-form-smoke.yml"]
   pull_request:
-    paths: ["contact/**", "templates/pages/contact*", "scripts/contact-intake*", "backend/intake/**", ".github/workflows/contact-form-smoke.yml"]
+    paths: ["contact/**", "templates/pages/contact*", "scripts/contact-intake*", "scripts/quick-inquiry.js", "es/**", "backend/intake/**", ".github/workflows/contact-form-smoke.yml"]
   workflow_dispatch: {}
 permissions:
   contents: read
@@ -18,15 +21,28 @@ jobs:
         with:
           node-version: "24"
       - run: python3 scripts/build_site.py
-      - run: node --test backend/intake/intake.test.mjs
+      - run: python3 es/scripts/build_site.py
+      - run: node --test backend/intake/*.test.mjs
       - name: Check generated form wiring
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          html = Path('contact/index.html').read_text()
+          html = Path('contact/details/index.html').read_text()
+          quick = Path('contact/index.html').read_text()
+          quick_js = Path('scripts/quick-inquiry.js').read_text()
           js = Path('scripts/contact-intake.js').read_text()
+          for prefix in ('', 'es/'):
+              for route in ('contact/index.html', 'contact/details/index.html'):
+                  page = Path(prefix + route).read_text()
+                  assert 'method="post"' in page and 'data-intake-gate disabled' in page
+                  assert 'data-intake-fallback' in page
+              spanish = Path('es/contact/index.html').read_text()
+              assert 'id="site-language"' in spanish and 'calendar.app.google' not in spanish
           assert 'id="photos"' in html and 'id="turnstile-widget"' in html
-          assert '/scripts/contact-intake.js?v=20261017' in html
+          assert '/scripts/contact-intake.js?v=' in html
+          assert 'id="quick-form"' in quick and '/scripts/quick-inquiry.js?v=' in quick
+          assert 'https://twinlakes-intake.caseykeown.workers.dev' in quick_js
+          assert quick_js == Path('es/scripts/quick-inquiry.js').read_text()
           assert 'flowform.to' not in html and 'leads-intake.caseykeown' not in html
           assert 'challenges.cloudflare.com/turnstile/v0/api.js' in js
           assert 'https://twinlakes-intake.caseykeown.workers.dev' in js

@@ -75,7 +75,7 @@ def case_study_schema(name: str, path: str, description: str) -> list[dict]:
             "name": f"{name} website",
             "description": description,
             "url": f"{brand.SITE_URL}{path}",
-            "creator": {"@type": "Organization", "name": brand.SITE_NAME},
+            "creator": {"@id": brand.ORGANIZATION_ID},
         },
         breadcrumb([("Home", "/"), ("Work", "/work/"), (name, path)]),
     ]
@@ -98,7 +98,7 @@ PAGES = [
                 "@type": "WebSite",
                 "name": brand.SITE_NAME,
                 "url": f"{brand.SITE_URL}/",
-                "publisher": {"@type": "Organization", "name": brand.SITE_NAME},
+                "publisher": {"@id": brand.ORGANIZATION_ID},
             },
         ],
     ),
@@ -147,7 +147,7 @@ PAGES = [
                     "@type": "Person",
                     "name": "Casey Keown",
                     "jobTitle": "Web designer and developer",
-                    "worksFor": {"@type": "Organization", "name": brand.SITE_NAME},
+                    "worksFor": {"@id": brand.ORGANIZATION_ID},
                     "email": f"mailto:{brand.EMAIL}",
                     "image": f"{brand.SITE_URL}/assets/headshot-960.jpg",
                 },
@@ -280,6 +280,37 @@ PAGES = [
         ),
     ),
     Page(
+        source="services/bilingual-websites.html",
+        output="services/bilingual-websites/index.html",
+        url="/services/bilingual-websites/",
+        title="Bilingual Website Design in Kentucky | Twin Lakes Web Co.",
+        description=(
+            "English, Spanish, and bilingual websites for restaurants, contractors, shops, churches, and other businesses in Grayson County and across Central Kentucky."
+        ),
+        nav_key="services",
+        schema=breadcrumb([("Home", "/"), ("Services", "/services/"), ("Bilingual websites", "/services/bilingual-websites/")]),
+    ),
+    Page(
+        source="contact-details.html",
+        output="contact/details/index.html",
+        url="/contact/details/",
+        title="Project Questionnaire | Twin Lakes Web Co.",
+        description="The full project questionnaire for Twin Lakes Web Co. clients.",
+        nav_key="contact",
+        script="contact-details.script.html",
+        noindex=True,
+    ),
+    Page(
+        source="privacy.html",
+        output="privacy/index.html",
+        url="/privacy/",
+        title="Privacy Notice | Twin Lakes Web Co.",
+        description=(
+            "How Twin Lakes Web Co. handles the information and pictures you send through its contact forms, and what website statistics it collects."
+        ),
+        schema=breadcrumb([("Home", "/"), ("Privacy", "/privacy/")]),
+    ),
+    Page(
         source="not-found.html",
         output="404.html",
         url="/404.html",
@@ -337,10 +368,14 @@ def render(page: Page) -> str:
     content = (PAGES_DIR / page.source).read_text(encoding="utf-8").rstrip("\n")
 
     head_extra: list[str] = []
-    if page.source == "contact.html":
-        head_extra.append('  <link rel="stylesheet" href="/css/contact.css?v=20261018">')
+    if page.source in ("contact.html", "contact-details.html"):
+        head_extra.append('  <link rel="stylesheet" href="/css/contact.css?v=20270101-v3">')
     if page.noindex:
         head_extra.append('  <meta name="robots" content="noindex, follow">')
+    else:
+        # Pair each page with its Spanish version. es/ carries the same three tags.
+        for lang, prefix in (("en", ""), ("es", "/es"), ("x-default", "")):
+            head_extra.append(f'  <link rel="alternate" hreflang="{lang}" href="{brand.SITE_URL}{prefix}{page.url}">')
     if page.url == "/blog/" or page.og_type == "article":
         pass
     head_extra.append('  <link rel="alternate" type="application/rss+xml" title="Twin Lakes Web Co. Blog" href="/blog/feed.xml">')
@@ -368,7 +403,7 @@ def render(page: Page) -> str:
         "{{icons}}": brand.ICON_LINKS,
         "{{fonts}}": brand.FONT_LINKS,
         "{{head_extra}}": "\n".join(head_extra),
-        "{{header}}": brand.header_html(page.nav_key),
+        "{{header}}": brand.header_html(page.nav_key, "/" if page.source == "not-found.html" else page.url),
         "{{content}}": content,
         "{{footer}}": brand.footer_html(),
         "{{body_extra}}": body_extra,

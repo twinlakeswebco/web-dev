@@ -13,7 +13,11 @@ the `main` branch. Its optional homepage 3D view loads a bundled viewer on reque
 /services/             services and pricing questions
 /work/                 portfolio index
 /work/<project>/       case studies
-/contact/              quote request form
+/contact/              short inquiry form and packages
+/contact/details/      full project questionnaire (not indexed)
+/services/bilingual-websites/  bilingual website service
+/privacy/              privacy notice
+/es/                   Spanish site, with its own templates and builder (see es/README.md)
 /blog/                 blog index
 /blog/articles/<slug>/ articles
 /assets/               images, logos, icons
@@ -32,6 +36,7 @@ Requires Python 3.12 and, for the asset script only, Pillow.
 
 ```sh
 python3 scripts/build_site.py   # static pages, case studies, 404, redirect stubs
+python3 es/scripts/build_site.py  # Spanish pages
 python3 scripts/build_blog.py   # blog index, articles, feed.xml, sitemap.xml
 python3 scripts/check_brand.py  # fails on retired branding, old URLs, em dashes
 python3 scripts/build_assets.py # regenerates logos, favicons, and social image
