@@ -1,0 +1,59 @@
+# Twin Lakes Web Co.
+
+> Twin Lakes Web Co. LLC is an independent website design and development business founded by Casey Keown in Grayson County, Kentucky. Its Spanish-language brand is Lagos Gemelos Web. The same company builds fast, professional websites and practical web applications in English, Spanish, or both languages.
+
+Official website: https://www.twinlakesweb.com/
+Spanish website: https://www.twinlakesweb.com/es/
+Email: casey@twinlakesweb.com
+
+## Business information
+
+- Owner and developer: Casey Keown. Customers work directly with Casey.
+- Service area: Grayson County, Leitchfield, Clarkson, Caneyville, Rough River Lake, Nolin Lake, Elizabethtown, and Central Kentucky, including Breckinridge, Hardin, Meade, Bullitt, Larue, and Jefferson counties. Kentucky clients are prioritized; projects from other states may be accepted.
+- Services: custom website design and development, small business websites, website redesign, responsive mobile-first design, local SEO, Google Search Console setup when SEO is included, bilingual websites, web applications, domain and hosting setup, and ongoing maintenance.
+- Client types: small businesses, contractors, service providers, retailers, restaurants, churches, nonprofits, and community organizations.
+- English-language inquiries can use the contact form, email, or the English consultation option.
+- Spanish-language communication is written only via the Spanish contact form or email. Casey uses translation tools and does not offer Spanish telephone consultations. Website language and communication language are separate choices.
+
+## Official pages
+
+- [Home](https://www.twinlakesweb.com/): Company overview and services.
+- [Services](https://www.twinlakesweb.com/services/): Website design, development, local SEO, hosting, and maintenance.
+- [Bilingual website design](https://www.twinlakesweb.com/services/bilingual-websites/): English, Spanish, and bilingual website options.
+- [Portfolio](https://www.twinlakesweb.com/work/): Client projects and case studies with screenshots.
+- [About Casey Keown](https://www.twinlakesweb.com/about/): Founder, approach, and project process.
+- [Request a quote and packages](https://www.twinlakesweb.com/contact/): Starting prices and short inquiry form.
+- [Privacy notice](https://www.twinlakesweb.com/privacy/): Handling of customer information.
+- [English sitemap](https://www.twinlakesweb.com/sitemap.xml): Indexable English website pages.
+
+## Spanish-language pages
+
+- [Lagos Gemelos Web](https://www.twinlakesweb.com/es/): Diseño de páginas web en español en Kentucky.
+- [Servicios](https://www.twinlakesweb.com/es/services/): Diseño web, desarrollo, SEO local y alojamiento web.
+- [Páginas web bilingües](https://www.twinlakesweb.com/es/services/bilingual-websites/): Diseño profesional en español, inglés o ambos idiomas.
+- [Proyectos](https://www.twinlakesweb.com/es/work/): Ejemplos de páginas web y aplicaciones.
+- [Solicita una cotización](https://www.twinlakesweb.com/es/contact/): Atención en español por escrito.
+- [Sobre Casey](https://www.twinlakesweb.com/es/about/): Información sobre el fundador.
+- [Spanish-language reference](https://www.twinlakesweb.com/es/llms.txt): Información de referencia en español.
+- [Spanish sitemap](https://www.twinlakesweb.com/es/sitemap.xml): Indexable Spanish website pages.
+
+## Website packages
+
+Prices below are starting prices in US dollars, not binding quotes. Final costs depend on the agreed scope, content, features, and language requirements. A bilingual website is quoted according to its language and content requirements. Domain renewals, paid hosting, subscriptions, and ongoing services may be separate costs. Refer to the [current package details](https://www.twinlakesweb.com/contact/) for authoritative pricing.
+
+- The Dock: $200 USD, a branded link page.
+- The Boat Ramp: $434 USD, a one-to-three-page business website.
+- Nolin Lake: $700 USD, a standard business website with up to five pages.
+- Rough River: $1,434 USD, a business-growth website with local search foundations and expanded services.
+- Twin Lakes Custom: custom quote for advanced functionality and web applications.
+
+## Selected case studies
+
+- [Ground Pros LLC](https://www.twinlakesweb.com/work/ground-pros/): Grounds and property services website.
+- [Nall's Specialized Hauling](https://www.twinlakesweb.com/work/nalls-specialized-hauling/): Hauling and equipment transport website.
+- [Next Gen Window Cleaning](https://www.twinlakesweb.com/work/next-gen-window-cleaning/): Residential and commercial window cleaning website.
+- [Hannah Keown Homes](https://www.twinlakesweb.com/work/hannah-keown-homes/): Real estate website.
+- [ISR with Daphne](https://www.twinlakesweb.com/work/isr-with-daphne/): Infant swim rescue instruction website.
+- [EV Locator](https://www.twinlakesweb.com/work/ev-locator/): Community resource directory.
+
+For current service details, package prices, and contact options, consult the official linked pages. Search rankings, customer volume, and specific results are not guaranteed.
