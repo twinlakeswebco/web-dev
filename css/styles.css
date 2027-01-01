@@ -1,3 +1,4 @@
+/* <!-- Code by Twin Lakes Web Co. --> */
 :root {
   /* Twin Lakes Web Co. brand palette (see TWIN-LAKES-WEB-CO-BRAND-GUIDE.md) */
   --brand-orange: #f47a3c;
@@ -407,7 +408,9 @@ strong { font-weight: 700; }
 .retro-action:hover { color: #fff; background: var(--color-charcoal); }
 .retro-action.primary:hover { background: var(--brand-orange-deeper); border-color: var(--brand-orange-deeper); }
 .retro-action:disabled { opacity: .55; cursor: wait; }
-.upload-box { padding-top: 1.5rem; border-top: 1px solid var(--color-gray); }
+/* <!-- Code by Twin Lakes Web Co. --> */
+.upload-box { min-width: 0; padding-top: 1.5rem; border-top: 1px solid var(--color-gray); }
+.upload-box input[type="file"] { max-width: 100%; }
 .upload-box h3 { margin-bottom: .35rem; }
 .photo-list { padding: 0; list-style: none; }
 .photo-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-bottom: 1px solid var(--color-gray); }
@@ -511,6 +514,7 @@ strong { font-weight: 700; }
   .blog-toolbar { align-items: stretch; flex-direction: column; }
 }
 
+/* <!-- Code by Twin Lakes Web Co. --> */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *,*::before,*::after { scroll-behavior: auto!important; transition-duration: .01ms!important; animation-duration: .01ms!important; animation-iteration-count: 1!important; }
